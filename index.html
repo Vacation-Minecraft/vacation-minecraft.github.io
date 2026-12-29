@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://vacation-minecraft.github.io/themes/hanok/og.jpg">
 <link rel="icon" href="img/icon.png">
 <link rel="preload" href="fonts/Galmuri11-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body class="asleep">
 <canvas id="world" aria-hidden="true"></canvas>
@@ -40,6 +40,8 @@
     <div class="head"><h2 id="chest-title" tabindex="-1">새해 상자</h2><button id="close" class="stone small" type="button">상자 닫기</button></div>
     <div class="slots" aria-hidden="true"></div>
 
+    <p id="phone-note" class="note" hidden><b>게임 설치는 PC에서 해 주세요.</b> 컴퓨터로 <b>vacation-minecraft.github.io</b> 를 열면 내 PC 사양을 확인하고 설치기를 받을 수 있어요.</p>
+
     <article id="item-voice">
       <canvas class="icon" data-icon="horn" width="16" height="16" aria-hidden="true"></canvas>
       <div>
@@ -62,8 +64,8 @@
     <article id="item-pc">
       <canvas class="icon" data-icon="pc" width="16" height="16" aria-hidden="true"></canvas>
       <div>
-        <h3>내 PC에 맞는 쉐이더</h3>
-        <p>쉐이더는 햇빛과 물, 그림자를 예쁘게 바꿔 줘요. 내 컴퓨터로 써도 괜찮은지 보고 알맞은 걸 추천해 드려요.</p>
+        <h3>내 PC 사양 확인</h3>
+        <p>마인크래프트가 돌아가는지, 빛과 그림자를 예쁘게 바꿔 주는 BSL 쉐이더까지 쓸 수 있는지 알려 드려요.</p>
       </div>
       <button id="check" class="stone" type="button" aria-expanded="false" aria-controls="pc">내 PC 확인하기</button>
       <div id="pc" class="sheet" hidden></div>
@@ -116,6 +118,6 @@ window.freshen = function () {
 addEventListener('error', function (e) { if (!window.started && (e.message || e.target.tagName === 'SCRIPT')) window.freshen(); }, true);
 </script>
 <!-- css나 js를 고치면 v 숫자를 올려 주세요. 방문자 브라우저에 예전 파일이 섞이지 않습니다. -->
-<script type="module" src="js/main.js?v=4"></script>
+<script type="module" src="js/main.js?v=5"></script>
 </body>
 </html>

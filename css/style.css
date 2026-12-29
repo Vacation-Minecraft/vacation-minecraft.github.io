@@ -89,6 +89,13 @@ h3{font-size:18px;line-height:1.4}
 .sheet code{font:inherit;background:#eadfce;padding:0 4px}
 .advice{display:grid;gap:12px}
 .advice:empty{display:none}
+.verdict{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:10px 14px;font-size:18px;border:2px solid #16110f}
+.verdict .mark{display:grid;place-items:center;width:36px;height:36px;color:#fff;font-weight:700;background:#2f6b4f}
+.yes{background:#dcebdd}
+.no{background:#f3dcd8}
+.no .mark{background:#a12a37}
+.sheet ul{margin:0;padding-left:22px}
+.note{margin:4px 0 12px;padding:12px 14px;background:var(--paper);border:2px solid #16110f}
 .pick{display:flex;flex-wrap:wrap;gap:8px}
 .pick [aria-pressed=true]{background:#b3303c;box-shadow:inset 2px 2px 0 #e0707a,inset -2px -4px 0 #741a28;text-shadow:2px 2px 0 #54101b}
 @media(max-width:640px){

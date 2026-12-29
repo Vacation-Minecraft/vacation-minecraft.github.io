@@ -1,6 +1,6 @@
 import { CONFIG } from './config.js';
 import { drawIcon } from './icons.js';
-import { checkPc } from './pc.js';
+import { checkPc } from './pc.js?v=5'; // pc.js를 고치면 이 숫자도 올려 주세요
 
 // 공통 틀: 상자, 대화창, 버튼. 배경과 연출은 themes/<이름>/scene.js 에 있습니다.
 const base = new URL(`../themes/${CONFIG.theme}/`, import.meta.url);
@@ -8,13 +8,17 @@ const base = new URL(`../themes/${CONFIG.theme}/`, import.meta.url);
 const $ = id => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const touch = matchMedia('(pointer: coarse)').matches;
+const phone = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1; // 휴대폰과 태블릿
 let world = null; // 테마가 만든 3D 장면. 만들지 못하면 null로 두고 상자만 보여 줍니다.
 
 /* ---------- 상자 안 ---------- */
 document.querySelectorAll('.icon').forEach(c => drawIcon(c, c.dataset.icon));
 const slots = document.querySelector('.slots');
+// 휴대폰에서는 게임을 할 수 없으니 디스코드 초대장과 'PC에서 열어 주세요' 안내만 보여 줌
+if (phone && $('phone-note')) { $('phone-note').hidden = false; for (const id of ['voice', 'pc', 'book']) $(`item-${id}`).hidden = true; }
+const ITEMS = phone ? { 13: ['letter', 'invite'] } : { 10: ['horn', 'voice'], 12: ['letter', 'invite'], 14: ['pc', 'pc'], 16: ['book', 'book'] };
 for (let i = 0; i < 27; i++) {
-  const cell = document.createElement('div'), item = { 10: ['horn', 'voice'], 12: ['letter', 'invite'], 14: ['pc', 'pc'], 16: ['book', 'book'] }[i];
+  const cell = document.createElement('div'), item = ITEMS[i];
   if (item && $(`item-${item[1]}`)) {
     const c = document.createElement('canvas'); c.width = c.height = 16; drawIcon(c, item[0]);
     cell.className = 'full'; cell.append(c);
