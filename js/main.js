@@ -1,5 +1,6 @@
 import { CONFIG } from './config.js';
 import { drawIcon } from './icons.js';
+import { checkPc } from './pc.js';
 
 // 공통 틀: 상자, 대화창, 버튼. 배경과 연출은 themes/<이름>/scene.js 에 있습니다.
 const base = new URL(`../themes/${CONFIG.theme}/`, import.meta.url);
@@ -13,7 +14,7 @@ let world = null; // 테마가 만든 3D 장면. 만들지 못하면 null로 두
 document.querySelectorAll('.icon').forEach(c => drawIcon(c, c.dataset.icon));
 const slots = document.querySelector('.slots');
 for (let i = 0; i < 27; i++) {
-  const cell = document.createElement('div'), item = { 11: ['horn', 'voice'], 13: ['letter', 'invite'], 15: ['book', 'book'] }[i];
+  const cell = document.createElement('div'), item = { 10: ['horn', 'voice'], 12: ['letter', 'invite'], 14: ['pc', 'pc'], 16: ['book', 'book'] }[i];
   if (item) {
     const c = document.createElement('canvas'); c.width = c.height = 16; drawIcon(c, item[0]);
     cell.className = 'full'; cell.append(c);
@@ -26,6 +27,7 @@ $('size').textContent = `, ${CONFIG.installerSize}`;
 const invite = $('invite');
 if (/^https:\/\/(discord\.gg|discord\.com\/invite)\//.test(CONFIG.discordInvite)) { invite.href = CONFIG.discordInvite; invite.target = '_blank'; }
 else { invite.setAttribute('aria-disabled', 'true'); invite.textContent = '초대장 준비 중'; }
+$('check').onclick = () => { const open = $('pc').hidden; if (open) checkPc($('pc')); $('pc').hidden = !open; $('check').textContent = open ? '결과 닫기' : '내 PC 확인하기'; $('check').setAttribute('aria-expanded', open); };
 $('read').onclick = () => { const open = $('guide').hidden; $('guide').hidden = !open; $('read').textContent = open ? '설명서 덮기' : '설명서 펼치기'; $('read').setAttribute('aria-expanded', open); };
 
 function showChest() { $('talk').hidden = $('hint').hidden = $('bar').hidden = true; $('chest').hidden = false; $('chest-title').focus({ preventScroll: true }); }

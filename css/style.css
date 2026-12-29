@@ -79,6 +79,18 @@ h3{font-size:18px;line-height:1.4}
 #guide ol{padding-left:26px;display:grid;gap:24px}
 #guide img{display:block;width:100%;max-width:560px;height:auto;margin-top:10px;border:2px solid #16110f}
 #guide a{color:#8b1d31}
+.sheet{grid-column:1/-1;background:var(--paper);border:2px solid #16110f;padding:16px 18px;display:grid;gap:12px}
+.sheet a{color:#8b1d31}
+.sheet h4{margin:0;font-size:18px;line-height:1.4}
+.sheet ol{padding-left:26px;display:grid;gap:8px}
+.sheet dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 16px}
+.sheet dt{font-size:14px;color:#4a4445}
+.sheet dd{margin:0;font-weight:700}
+.sheet code{font:inherit;background:#eadfce;padding:0 4px}
+.advice{display:grid;gap:12px}
+.advice:empty{display:none}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick [aria-pressed=true]{background:#b3303c;box-shadow:inset 2px 2px 0 #e0707a,inset -2px -4px 0 #741a28;text-shadow:2px 2px 0 #54101b}
 @media(max-width:640px){
   .talk{grid-template-columns:1fr;gap:8px}
   .slots>*:nth-child(-n+9),.slots>*:nth-child(n+19){display:none}

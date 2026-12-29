@@ -3,6 +3,7 @@ const PALETTE = { k: '#2a1a12', b: '#8a5a2e', B: '#c08a4a', y: '#efb244', w: '#f
 const ART = {
   horn: ['................', '..............kk', '............kkBk', '..........kkBBBk', '.s.......kBBBBk.', '...s....kBwBBBk.', 's......kBwBBBbk.', '..s...kBwBBBbk..', '......kyyBBbk...', '.....kByyybk....', '....kBBBbbk.....', '...kBBbbkk......', '..kyybkk........', '.kwyykk.........', '.kkkk...........', '................'],
   letter: ['................', '................', '.kkkkkkkkkkkkkk.', '.kwggggggggggwk.', '.kgwggggggggwgk.', '.kggwggggggwggk.', '.kgggwggggwgggk.', '.kggggwkkwggggk.', '.kwwwwkrrkwwwwk.', '.kwwwwkrrkwwwwk.', '.kwwwwwkkwwwwwk.', '.kppoooGGGsssvk.', '.kppoooGGGsssvk.', '.kkkkkkkkkkkkkk.', '................', '................'],
+  pc: ['................', '.kkkkkkkkkkkkkk.', '.kggggggggggggk.', '.kgssssssssssgk.', '.kgswssssyyssgk.', '.kgssssssyyssgk.', '.kgssssssssssgk.', '.kgssGGssssssgk.', '.kgsGGGGssGGsgk.', '.kgGGGGGGGGGGgk.', '.kggggggggggggk.', '.kkkkkkkkkkkkkk.', '......kggk......', '....kkkggkkk....', '....kggggggk....', '....kkkkkkkk....'],
   book: ['................', '..kkkkkkkkkkk...', '.kRrrrrrrrrrrk..', '.kRryyyyyyyrrk..', '.kRryrrrrryrrk..', '.kRryryyyryrrk..', '.kRryrrrrryrrk..', '.kRryyyyyyyrrk..', '.kRrrrrrrrrrrk..', '.kRrrrrrrrrrrk..', '.kRrrrrrrrrrrk..', '.kRkkkkkkkkkkk..', '.kRmmmmmmmmmmk..', '.kRkkkkkkkkkkk..', '..kkkkkkkkkkkk..', '................'],
 };
 export function drawIcon(canvas, name) {
