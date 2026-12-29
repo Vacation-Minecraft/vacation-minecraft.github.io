@@ -33,9 +33,52 @@ $('close').onclick = () => { $('chest').hidden = true; if (world) world.closeChe
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('chest').hidden) $('close').click(); });
 
 /* ---------- 대화 ---------- */
-let action = null;
-function say(text, button, fn) { $('line').textContent = text; $('next').textContent = button; $('talk').hidden = false; $('hint').hidden = true; action = fn; $('next').focus({ preventScroll: true }); }
+let action = null, typing = null;
+function say(text, button, fn) {
+  $('next').textContent = button; $('next').classList.add('wait'); $('talk').hidden = false; $('hint').hidden = true; action = fn;
+  type(text, () => { $('next').classList.remove('wait'); $('next').focus({ preventScroll: true }); });
+}
 $('next').onclick = () => { const f = action; action = null; $('talk').hidden = true; f?.(); };
+
+// 타이핑 효과: 한글은 ㅇ, 이, 일 순서로 치는 것처럼 한 글자씩 완성됨
+const FIRST = [...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'], KEY = 42, REST = { '.': 330, '!': 330, '?': 330, ',': 170, ' ': 30 };
+function strokes(ch) {
+  const n = ch.charCodeAt(0) - 0xac00;
+  if (n < 0 || n > 11171) return [ch];
+  const open = String.fromCharCode(0xac00 + n - n % 28);
+  return n % 28 ? [FIRST[Math.floor(n / 588)], open, ch] : [FIRST[Math.floor(n / 588)], ch];
+}
+function type(text, done) {
+  cancelAnimationFrame(typing?.id);
+  const steps = []; let at = 250;
+  [...text].forEach((ch, i, all) => {
+    for (const part of strokes(ch)) { steps.push([at, all.slice(0, i).join('') + part, all.slice(i + 1).join('')]); at += KEY; }
+    at += REST[ch] || 0;
+  });
+  // 아직 안 나온 글자도 투명하게 자리를 잡아 두어 줄이 밀리지 않음. 화면 낭독기에는 문장을 한 번에 전달
+  const full = document.createElement('span'), shown = document.createElement('span'), rest = document.createElement('span');
+  full.className = 'sr'; full.textContent = text; shown.ariaHidden = rest.ariaHidden = 'true'; rest.className = 'rest'; rest.textContent = text;
+  $('line').replaceChildren(full, shown, rest);
+  const from = performance.now(), job = typing = { finish() { cancelAnimationFrame(job.id); typing = null; shown.textContent = text; rest.textContent = ''; done(); } };
+  let k = 0;
+  (function tick() {
+    if ($('talk').hidden) { typing = null; return; }
+    const t = performance.now() - from;
+    while (k < steps.length && steps[k][0] <= t) k++;
+    if (k) { shown.textContent = steps[k - 1][1]; rest.textContent = steps[k - 1][2]; }
+    if (k === steps.length) return job.finish();
+    job.id = requestAnimationFrame(tick);
+  })();
+}
+// 말하는 중에 화면을 누르면 끝까지 바로 보여 줌. 위쪽 버튼은 원래대로 동작
+addEventListener('click', e => {
+  if (!typing || $('talk').hidden || e.target.closest?.('#bar, #chest')) return;
+  e.preventDefault(); e.stopPropagation(); typing.finish();
+}, true);
+addEventListener('keydown', e => {
+  if (!typing || $('talk').hidden || e.repeat || !['Enter', ' '].includes(e.key) || e.target.closest?.('#bar, #chest')) return;
+  e.preventDefault(); e.stopPropagation(); typing.finish();
+}, true);
 
 /* ---------- 눈꺼풀 ---------- */
 const eyes = document.querySelector('.eyes');
