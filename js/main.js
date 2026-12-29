@@ -22,7 +22,7 @@ for (let i = 0; i < 27; i++) {
   slots.append(cell);
 }
 $('download').href = CONFIG.installer;
-fetch(CONFIG.installer, { method: 'HEAD' }).then(r => { const n = +r.headers.get('content-length'); if (r.ok && n) $('size').textContent = `, ${(n / 1048576).toFixed(1)}MB`; }).catch(() => {});
+$('size').textContent = `, ${CONFIG.installerSize}`;
 const invite = $('invite');
 if (/^https:\/\/(discord\.gg|discord\.com\/invite)\//.test(CONFIG.discordInvite)) { invite.href = CONFIG.discordInvite; invite.target = '_blank'; }
 else { invite.setAttribute('aria-disabled', 'true'); invite.textContent = '초대장 준비 중'; }
