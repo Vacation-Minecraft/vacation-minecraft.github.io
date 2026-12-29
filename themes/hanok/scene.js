@@ -208,6 +208,7 @@ export async function play({ $, calm, touch, say, showChest, setEyes }) {
     if (redraw-- > 0) renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }
+  if (location.hash !== '#chest') sound.play(); // 눈 뜰 때부터 노래. 브라우저가 막으면 처음 누르는 순간 시작
   if (location.hash === '#chest') { jump(); try { history.replaceState(null, '', location.pathname + location.search); } catch {} } // 새로고침하면 처음부터
   sound.preload();
   requestAnimationFrame(frame);

@@ -29,6 +29,13 @@ async function startSong() {
     song = begin(b, VOLUME, { loop: true, loopStart: LOOP[0], loopEnd: LOOP[1] });
   } catch (e) { console.warn('음악을 틀지 못했습니다.', e); }
 }
+// 브라우저가 소리를 막아 두었으면 화면 아무 데나 누르거나 키를 누를 때 풀어 줌
+const TOUCH = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
+function unlock() {
+  if (audio?.state === 'suspended') audio.resume().catch(() => {});
+  if (audio?.state === 'running') TOUCH.forEach(t => removeEventListener(t, unlock, true));
+}
+TOUCH.forEach(t => addEventListener(t, unlock, true));
 // 다른 탭을 보는 동안에는 멈춤
 document.addEventListener('visibilitychange', () => { if (audio) (document.hidden ? audio.suspend() : audio.resume())?.catch?.(() => {}); });
 
