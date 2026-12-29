@@ -39,6 +39,8 @@ function player(name) {
   }
   return players[name];
 }
+// 아이폰: 효과음이 아니라 음악으로 알려서 무음 스위치 대신 미디어 볼륨을 따르게 함 (소리를 내기 전에 정해야 함)
+function asMusic() { try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch {} }
 // 반드시 누르는 순간에 바로 불러야 함. 막히면 다음에 누를 때 unlock이 다시 시도함
 function playFile(name) { player(name).play().then(() => { failed = ''; }, e => { failed = e.name; }); }
 
@@ -56,7 +58,7 @@ document.addEventListener('visibilitychange', () => {
 // 점검용: 주소 뒤에 ?sound 를 붙이면 소리 상태를 화면에 보여 줌
 if (location.search === '?sound') {
   const box = document.createElement('pre'); box.style.cssText = 'position:fixed;left:8px;top:72px;z-index:9;margin:0;padding:8px;background:#000c;color:#fff;font-size:13px;pointer-events:none'; document.body.append(box);
-  setInterval(() => { const p = players['march.mp3']; box.textContent = `방식 ${PHONE ? '휴대폰' : 'PC'} / 소리 ${on ? '켜짐' : '꺼짐'}\n효과음 ${audio?.state ?? '없음'}\n음악 ${p ? `${p.paused ? '멈춤' : '재생'} ${p.currentTime.toFixed(1)}초 준비${p.readyState} 오류${p.error?.code ?? '없음'}` : song ? '재생' : '없음'}\n막힘 ${failed || '없음'}`; }, 300);
+  setInterval(() => { const p = players['march.mp3']; box.textContent = `방식 ${PHONE ? '휴대폰' : 'PC'} / 소리 ${on ? '켜짐' : '꺼짐'}\n효과음 ${audio?.state ?? '없음'}\n음악 ${p ? `${p.paused ? '멈춤' : '재생'} ${p.currentTime.toFixed(1)}초 준비${p.readyState} 오류${p.error?.code ?? '없음'}` : song ? '재생' : '없음'}\n막힘 ${failed || '없음'} / 종류 ${navigator.audioSession?.type ?? '지원 안 함'}`; }, 300);
 }
 
 export const sound = {
@@ -75,6 +77,7 @@ export const sound = {
   },
   // 브라우저는 버튼을 누른 뒤에만 소리를 허락함
   wake() {
+    if (on) asMusic();
     try {
       audio ||= new (window.AudioContext || window.webkitAudioContext)();
       audio.resume?.()?.catch?.(() => {});
