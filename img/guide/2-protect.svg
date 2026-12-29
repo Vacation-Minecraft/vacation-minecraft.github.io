@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" font-family="Malgun Gothic,Apple SD Gothic Neo,Noto Sans KR,sans-serif">
+<rect x="0" y="0" width="480" height="270" fill="#dfe5ec" stroke="none" stroke-width="1" rx="0"/>
+<rect x="12" y="40" width="220" height="216" fill="#0a5ca8" stroke="none" stroke-width="1" rx="0"/>
+<text x="26" y="72" font-size="18" fill="#fff" font-weight="700" text-anchor="start">Windows의 PC 보호</text>
+<rect x="248" y="40" width="220" height="216" fill="#0a5ca8" stroke="none" stroke-width="1" rx="0"/>
+<text x="262" y="72" font-size="18" fill="#fff" font-weight="700" text-anchor="start">Windows의 PC 보호</text>
+<text x="12" y="27" font-size="15" fill="#222" font-weight="700" text-anchor="start">먼저 이 창이 뜨면</text>
+<text x="248" y="27" font-size="15" fill="#222" font-weight="700" text-anchor="start">이렇게 바뀌어요</text>
+<text x="26" y="100" font-size="13" fill="#fff" font-weight="400" text-anchor="start">인식할 수 없는 앱의</text>
+<text x="26" y="119" font-size="13" fill="#fff" font-weight="400" text-anchor="start">시작을 차단했습니다.</text>
+<text x="26" y="154" font-size="15" fill="#fff" font-weight="700" text-decoration="underline">추가 정보</text>
+<rect x="18" y="134" width="84" height="30" fill="none" stroke="#e5263a" stroke-width="4" rx="6"/>
+<circle cx="122" cy="149" r="15" fill="#e5263a" stroke="#fff" stroke-width="3"/>
+<text x="122" y="155" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">1</text>
+<rect x="124" y="208" width="94" height="34" fill="#0a5ca8" stroke="#fff" stroke-width="2" rx="0"/>
+<text x="171" y="231" font-size="16" fill="#fff" font-weight="700" text-anchor="middle">실행 안 함</text>
+<text x="262" y="100" font-size="12" fill="#fff" font-weight="400" text-anchor="start">앱: VacationMinecraft</text>
+<text x="262" y="117" font-size="12" fill="#fff" font-weight="400" text-anchor="start">VoiceSetup.exe</text>
+<text x="262" y="144" font-size="12" fill="#fff" font-weight="400" text-anchor="start">게시자: 알 수 없는 게시자</text>
+<rect x="262" y="208" width="84" height="34" fill="#0a5ca8" stroke="#fff" stroke-width="2" rx="0"/>
+<text x="304" y="231" font-size="16" fill="#fff" font-weight="700" text-anchor="middle">실행</text>
+<rect x="362" y="208" width="94" height="34" fill="#0a5ca8" stroke="#fff" stroke-width="2" rx="0"/>
+<text x="409" y="231" font-size="16" fill="#fff" font-weight="700" text-anchor="middle">실행 안 함</text>
+<rect x="256" y="202" width="96" height="46" fill="none" stroke="#e5263a" stroke-width="4" rx="6"/>
+<circle cx="304" cy="184" r="15" fill="#e5263a" stroke="#fff" stroke-width="3"/>
+<text x="304" y="190" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">2</text>
+</svg>

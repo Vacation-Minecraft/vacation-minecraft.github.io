@@ -67,7 +67,8 @@ h3{font-size:18px;line-height:1.4}
 .fine{font-size:14px;color:#4a4445}
 .foot{border-top:2px solid #a19e9b;padding-top:12px}
 #guide{grid-column:1/-1;background:var(--paper);border:2px solid #16110f;padding:16px 18px;display:grid;gap:12px}
-#guide ol{padding-left:26px;display:grid;gap:8px}
+#guide ol{padding-left:26px;display:grid;gap:24px}
+#guide img{display:block;width:100%;max-width:560px;height:auto;margin-top:10px;border:2px solid #16110f}
 #guide a{color:#8b1d31}
 @media(max-width:640px){
   .talk{grid-template-columns:1fr;gap:8px}

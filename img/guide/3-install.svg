@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" font-family="Malgun Gothic,Apple SD Gothic Neo,Noto Sans KR,sans-serif">
+<rect x="0" y="0" width="480" height="270" fill="#dfe5ec" stroke="none" stroke-width="1" rx="0"/>
+<rect x="14" y="14" width="452" height="242" fill="#f0f0f0" stroke="#8d99a6" stroke-width="2" rx="6"/>
+<rect x="15" y="15" width="450" height="34" fill="#fff" stroke="none" stroke-width="1" rx="6"/>
+<text x="28" y="37" font-size="13" fill="#222" font-weight="400" text-anchor="start">Vacation Minecraft 음성채팅 설치</text>
+<text x="442" y="38" font-size="17" fill="#222" font-weight="400" text-anchor="middle">×</text>
+<text x="34" y="84" font-size="21" fill="#222" font-weight="700" text-anchor="start">음성채팅을 설치할까요?</text>
+<text x="34" y="114" font-size="14" fill="#222" font-weight="400" text-anchor="start">가까이 있는 사람과 목소리로 이야기할 수 있게</text>
+<text x="34" y="135" font-size="14" fill="#222" font-weight="400" text-anchor="start">해 주는 모드예요.</text>
+<rect x="34" y="198" width="170" height="40" fill="#e1e1e1" stroke="#0078d7" stroke-width="2" rx="0"/>
+<text x="119" y="224" font-size="16" fill="#111" font-weight="700" text-anchor="middle">설치하기</text>
+<rect x="220" y="198" width="104" height="40" fill="#e1e1e1" stroke="#adadad" stroke-width="2" rx="0"/>
+<text x="272" y="224" font-size="16" fill="#111" font-weight="700" text-anchor="middle">지우기</text>
+<rect x="340" y="198" width="104" height="40" fill="#e1e1e1" stroke="#adadad" stroke-width="2" rx="0"/>
+<text x="392" y="224" font-size="16" fill="#111" font-weight="700" text-anchor="middle">닫기</text>
+<rect x="27" y="191" width="184" height="54" fill="none" stroke="#e5263a" stroke-width="4" rx="6"/>
+<circle cx="119" cy="172" r="15" fill="#e5263a" stroke="#fff" stroke-width="3"/>
+<text x="119" y="178" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">1</text>
+</svg>

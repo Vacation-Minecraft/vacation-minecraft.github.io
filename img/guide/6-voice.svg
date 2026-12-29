@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" font-family="Malgun Gothic,Apple SD Gothic Neo,Noto Sans KR,sans-serif">
+<rect x="0" y="0" width="480" height="270" fill="#dfe5ec" stroke="none" stroke-width="1" rx="0"/>
+<text x="118" y="36" font-size="15" fill="#222" font-weight="700" text-anchor="middle">키보드에서 V 누르기</text>
+<rect x="24" y="62" width="56" height="56" fill="#fff" stroke="#8d99a6" stroke-width="2" rx="7"/>
+<text x="52" y="97" font-size="20" fill="#555" font-weight="700" text-anchor="middle">D</text>
+<rect x="88" y="62" width="56" height="56" fill="#fff" stroke="#8d99a6" stroke-width="2" rx="7"/>
+<text x="116" y="97" font-size="20" fill="#555" font-weight="700" text-anchor="middle">F</text>
+<rect x="152" y="62" width="56" height="56" fill="#fff" stroke="#8d99a6" stroke-width="2" rx="7"/>
+<text x="180" y="97" font-size="20" fill="#555" font-weight="700" text-anchor="middle">G</text>
+<rect x="40" y="126" width="56" height="56" fill="#fff" stroke="#8d99a6" stroke-width="2" rx="7"/>
+<text x="68" y="161" font-size="20" fill="#222" font-weight="700" text-anchor="middle">C</text>
+<rect x="104" y="126" width="56" height="56" fill="#fff" stroke="#8d99a6" stroke-width="2" rx="7"/>
+<text x="132" y="161" font-size="20" fill="#222" font-weight="700" text-anchor="middle">V</text>
+<rect x="168" y="126" width="56" height="56" fill="#fff" stroke="#8d99a6" stroke-width="2" rx="7"/>
+<text x="196" y="161" font-size="20" fill="#222" font-weight="700" text-anchor="middle">B</text>
+<rect x="100" y="122" width="64" height="64" fill="none" stroke="#e5263a" stroke-width="4" rx="6"/>
+<circle cx="132" cy="208" r="15" fill="#e5263a" stroke="#fff" stroke-width="3"/>
+<text x="132" y="214" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">1</text>
+<path d="M236 134h26m-10-10 11 10-11 10" fill="none" stroke="#555" stroke-width="4"/>
+<rect x="280" y="50" width="184" height="178" fill="#c6c6c6" stroke="#222" stroke-width="3" rx="0"/>
+<text x="372" y="78" font-size="15" fill="#222" font-weight="700" text-anchor="middle">음성채팅</text>
+<rect x="357" y="94" width="30" height="54" rx="15" fill="#444"/><path d="M345 126a27 27 0 0 0 54 0M372 153v15m-14 0h28" fill="none" stroke="#444" stroke-width="5"/>
+<rect x="296" y="182" width="152" height="32" fill="#77736f" stroke="#111" stroke-width="2" rx="0"/>
+<text x="372" y="204" font-size="16" fill="#fff" font-weight="700" text-anchor="middle">마이크 설정</text>
+</svg>
