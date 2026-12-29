@@ -10,7 +10,7 @@ import { sound, makeTrail } from './steps.js';
 
 export const text = {
   hello: '일어나세요, 새해 아침이에요',
-  tap: '화면을 누르면 눈을 떠요',
+  tap: '화면을 누르면 눈을 떠요!',
   speaker: '빨간 양',
   sign: '새해 한옥마을', // 대문 현판
   wake: '일어났구나! 저 끝 마당에 새해 선물 상자가 있어. 나만 따라와.',
@@ -74,7 +74,7 @@ export async function play({ $, calm, touch, say, showChest, setEyes }) {
     if (!asleep || ['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
     asleep = false; $('tap').hidden = true; sound.play();
   }
-  if (asleep) { $('tap').textContent = text.tap; $('tap').hidden = false; ['pointerup', 'click', 'keydown'].forEach(t => addEventListener(t, openEyes)); }
+  if (asleep) { ['pointerup', 'click', 'keydown'].forEach(t => addEventListener(t, openEyes)); }
 
   /* 상태: wake(얼굴이 코앞) → ready → turn → walk → arrive → open */
   let snap = true, mode = "wake", clock = 0, s = 0, v = 0, boost = 0, turn = 0, lid = 0, lidGoal = 0, back = 0;

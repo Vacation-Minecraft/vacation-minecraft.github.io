@@ -27,8 +27,10 @@ h1,h2,h3,p,ol{margin:0}
 body:not(.asleep) #hello{opacity:0;visibility:hidden}
 #tap{position:fixed;left:0;right:0;top:calc(50% + clamp(40px,8vw,52px));padding:0 24px;text-align:center;color:#d9c9b8;font-size:16px;pointer-events:none}
 body:not(.asleep) #tap{display:none}
-#hello.typing + #tap{visibility:hidden}
-@media(prefers-reduced-motion:no-preference){#tap{animation:tap 2.4s ease-in-out infinite}@keyframes tap{50%{opacity:.45}}}
+#tap{animation:blink 1.2s steps(1) infinite}
+@keyframes blink{60%{opacity:0}}
+#hello.late{animation:late 0s 2s both} /* 스크립트가 늦어도 2초 뒤에는 인사가 보임 */
+@keyframes late{from{visibility:hidden}to{visibility:visible}}
 
 /* 돌 버튼 */
 .stone{display:inline-grid;place-items:center;min-height:48px;padding:8px 20px;border:2px solid #16110f;border-radius:0;background:#77736f;color:#fff;font:inherit;font-weight:700;text-decoration:none;text-align:center;text-shadow:2px 2px 0 #2b2826;box-shadow:inset 2px 2px 0 #aaa6a1,inset -2px -4px 0 #524e4b;cursor:pointer;touch-action:manipulation}

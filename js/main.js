@@ -41,11 +41,12 @@ function say(text, button, fn) {
 }
 $('next').onclick = () => { const f = action; action = null; $('talk').hidden = true; f?.(); };
 
-let greeting = '';
+let greeting = '', early = false; // early: 3D 화면이 준비되기 전에 미리 누름
+const sleeping = () => document.body.classList.contains('asleep');
 function greet(text) {
   if (text === greeting) return;
-  greeting = text; $('hello').className = 'typing'; // 인사가 끝나야 눌러 달라는 안내가 보임
-  type($('hello'), text, HELLO, () => document.body.classList.contains('asleep'), () => { $('hello').className = ''; });
+  greeting = text; $('hello').className = ''; $('tap').hidden = true;
+  type($('hello'), text, HELLO, sleeping, () => { $('tap').hidden = early || location.hash === '#chest'; }); // 인사가 끝나면 안내가 바로 나와 깜빡임
 }
 
 // 한 글자씩 나타내기. alive()가 거짓이 되면 그만둠
@@ -70,11 +71,13 @@ function type(place, text, pace, alive, done) {
 // 글자가 나오는 중에 누르면 끝까지 바로 보여 줌. 위쪽 버튼은 원래대로 동작
 const busy = e => typing?.alive() && !e.target.closest?.('#bar, #chest');
 addEventListener('pointerup', e => { if (busy(e)) e.stopPropagation(); }, true);
-addEventListener('click', e => { if (busy(e)) { e.preventDefault(); e.stopPropagation(); typing.finish(); } }, true);
+addEventListener('click', e => { if (busy(e)) { e.preventDefault(); e.stopPropagation(); typing.finish(); } else press(); }, true);
 addEventListener('keydown', e => {
+  if (!busy(e) && !['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) press();
   if (!busy(e) || e.repeat || (typing.talk ? !['Enter', ' '].includes(e.key) : ['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key))) return;
   e.preventDefault(); e.stopPropagation(); typing.finish();
 }, true);
+function press() { if (!world && !$('tap').hidden && sleeping()) early = $('tap').hidden = true; }
 greet($('hello').textContent);
 
 /* ---------- 눈꺼풀 ---------- */
@@ -89,10 +92,11 @@ start().catch(err => {
 });
 
 async function start() {
-  const theme = await import(new URL('scene.js', base));
-  greet(theme.text.hello);
+  const theme = await import(new URL('scene.js' + new URL(import.meta.url).search, base));
+  greet(theme.text.hello); $('tap').textContent = theme.text.tap;
   document.querySelector('.who').textContent = theme.text.speaker;
   $('chest-title').textContent = theme.text.chest;
   document.body.style.setProperty('--fallback', `url(${new URL('fallback.webp', base)})`);
   world = await theme.play({ $, calm, touch, say, showChest, setEyes });
+  if (early) dispatchEvent(new Event('click')); // 미리 눌러 두었으면 준비되자마자 눈을 뜸
 }
