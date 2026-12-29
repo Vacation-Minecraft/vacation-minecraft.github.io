@@ -14,5 +14,5 @@
 <text x="368" y="166" font-size="15" fill="#a12a37" font-weight="700" text-anchor="middle">여기에 놓기</text>
 <path d="M190 152C216 178 240 180 264 166" fill="none" stroke="#e5263a" stroke-width="5" stroke-linecap="round"/><path d="M280 158l-20-1 9 18z" fill="#e5263a"/>
 <circle cx="444" cy="122" r="15" fill="#e5263a" stroke="#fff" stroke-width="3"/><text x="444" y="128" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">2</text>
-<text x="240" y="244" font-size="14" fill="#444" font-weight="400" text-anchor="middle">마우스로 누른 채 끌어다 놓아요 (BSL은 아직 아니에요)</text>
+<text x="240" y="244" font-size="14" fill="#444" font-weight="400" text-anchor="middle">mods 폴더를 두 번 눌러 열고, 파일 2개를 끌어다 놓아요</text>
 </svg>

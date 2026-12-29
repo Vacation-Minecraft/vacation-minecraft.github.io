@@ -9,7 +9,7 @@
 <rect x="40" y="98" width="400" height="156" fill="#fff" stroke="#8d99a6" stroke-width="2" rx="8"/><rect x="41" y="99" width="398" height="30" fill="#e9eef4" stroke="none" stroke-width="1" rx="8"/><text x="54" y="120" font-size="14" fill="#222" font-weight="700" text-anchor="start">실행</text><text x="422" y="120" font-size="18" fill="#555" font-weight="400" text-anchor="middle">×</text>
 <text x="58" y="164" font-size="14" fill="#222" font-weight="400" text-anchor="start">열기(O):</text>
 <rect x="122" y="144" width="300" height="30" fill="#fff" stroke="#5d6873" stroke-width="2" rx="3"/>
-<text x="132" y="164" font-size="14" fill="#222" font-weight="400" text-anchor="start">%appdata%\.vacation-minecraft\mods</text>
+<text x="132" y="164" font-size="14" fill="#222" font-weight="400" text-anchor="start">%appdata%\.vacation-minecraft</text>
 <rect x="117" y="139" width="310" height="40" fill="none" stroke="#e5263a" stroke-width="4" rx="6"/>
 <circle cx="100" cy="190" r="15" fill="#e5263a" stroke="#fff" stroke-width="3"/><text x="100" y="196" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">2</text>
 <text x="122" y="198" font-size="14" fill="#444" font-weight="400" text-anchor="start">Ctrl + V 로 붙여넣기</text>

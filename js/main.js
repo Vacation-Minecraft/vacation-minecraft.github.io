@@ -1,6 +1,6 @@
 import { CONFIG } from './config.js';
 import { drawIcon } from './icons.js';
-import { checkPc } from './pc.js?v=6'; // pc.js를 고치면 이 숫자도 올려 주세요
+import { checkPc } from './pc.js?v=7'; // pc.js를 고치면 이 숫자도 올려 주세요
 
 // 공통 틀: 상자, 대화창, 버튼. 배경과 연출은 themes/<이름>/scene.js 에 있습니다.
 const base = new URL(`../themes/${CONFIG.theme}/`, import.meta.url);

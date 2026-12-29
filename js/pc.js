@@ -93,11 +93,11 @@ function downloads() {
   })), help];
 }
 
-function copyBox(text) {
-  const code = el('code', { textContent: text }), k = el('button', { type: 'button', className: 'stone small', textContent: '주소 복사', onclick: async () => {
+function copyBox(text, what = '주소') {
+  const code = el('code', { textContent: text }), k = el('button', { type: 'button', className: 'stone small', textContent: `${what} 복사`, onclick: async () => {
     try { await navigator.clipboard.writeText(text); k.textContent = '복사했어요'; }
     catch { getSelection().selectAllChildren(code); k.textContent = 'Ctrl+C를 눌러 주세요'; }
-    setTimeout(() => { k.textContent = '주소 복사'; }, 3000);
+    setTimeout(() => { k.textContent = `${what} 복사`; }, 3000);
   } });
   return el('div', { className: 'copy' }, code, k);
 }
@@ -109,19 +109,20 @@ function install(profile, mac) {
       : li('위에 있는 ', b('음성채팅 설치기'), '를 먼저 실행해요. 이미 했다면 넘어가요. 게임이 켜져 있으면 꺼 주세요.'),
     li('버튼 3개를 하나씩 눌러 파일을 모두 받아요. 브라우저가 물어보면 ', b('유지'), '나 ', b('저장'), '을 눌러요.', ...downloads(),
       shot('shader-1-files', '다운로드 폴더에 sodium, iris로 시작하는 JAR 파일과 BSL로 시작하는 ZIP 파일이 있는 예시')),
-    mac ? li('Finder에서 ', key('Shift'), ' + ', key('Command'), ' + ', key('G'), '를 누르고, 아래 주소를 붙여 넣어 폴더를 열어요. ', b('mods'), ' 폴더가 없으면 새로 만들어요.', copyBox('~/Library/Application Support/minecraft'))
-      : li('모드 폴더를 열어요. ', b('주소 복사'), '를 누르고, 키보드에서 ', key('Windows'), ' + ', key('R'), '을 함께 눌러요. 작은 창이 뜨면 ', key('Ctrl'), ' + ', key('V'), '로 붙여 넣고 ', b('확인'), '을 눌러요.', copyBox('%appdata%\\.vacation-minecraft\\mods'),
-        shot('shader-2-run', 'Windows 키와 R을 함께 눌러 실행 창을 열고, 주소를 붙여 넣은 다음 확인을 누르는 예시')),
-    li('다운로드 폴더에서 ', b('sodium'), '과 ', b('iris'), ` 파일 2개를 ${mac ? 'mods' : '방금 연'} 폴더로 끌어다 놓아요.`,
-      shot('shader-3-mods', '다운로드 폴더의 sodium과 iris 파일을 mods 폴더로 끌어다 놓는 예시')),
+    mac ? li('Finder에서 ', key('Shift'), ' + ', key('Command'), ' + ', key('G'), '를 누르고, 아래 주소를 붙여 넣어 마인크래프트 폴더를 열어요.', copyBox('~/Library/Application Support/minecraft'))
+      : li('마인크래프트 폴더를 열어요. ', b('주소 복사'), '를 누르고, 키보드에서 ', key('Windows'), ' + ', key('R'), '을 함께 눌러요. 작은 창이 뜨면 ', key('Ctrl'), ' + ', key('V'), '로 붙여 넣고 ', b('확인'), '을 눌러요.', copyBox('%appdata%\\.vacation-minecraft'),
+        shot('shader-2-open', 'Windows 키와 R을 함께 눌러 실행 창을 열고, 주소를 붙여 넣은 다음 확인을 누르는 예시')),
+    li('방금 연 폴더에서 ', b('mods'), ` 폴더로 들어가요.${mac ? ' 없으면 새로 만들어요.' : ''} 다운로드 폴더에 있는 `, b('sodium'), '과 ', b('iris'), ' 파일 2개를 그 안으로 끌어다 놓아요.',
+      shot('shader-3-put', '다운로드 폴더의 sodium과 iris 파일을 mods 폴더로 끌어다 놓는 예시')),
+    li('뒤로 가기로 ', b('mods'), ' 폴더에서 나와요. 빈 곳을 마우스 오른쪽 버튼으로 눌러 ', b(mac ? '신규 폴더' : '새로 만들기 → 폴더'), '를 고르고, 이름을 ', b('shaderpacks'), '로 정해요. 그 안에 ', b('BSL'), ' 파일을 넣어요. 압축은 풀지 않아요.', copyBox('shaderpacks', '이름'),
+      shot('shader-4-bsl', 'mods 폴더 옆에 shaderpacks 폴더를 새로 만들고, 그 안에 BSL 파일을 넣는 예시'),
+      el('p', { className: 'fine', textContent: 'shaderpacks 폴더가 이미 있으면 새로 만들지 말고 그 폴더에 넣어요.' })),
     mac ? li('마인크래프트 런처에서 ', b(`fabric-loader-${CONFIG.gameVersion}`), '을 골라 ', b('플레이'), '를 눌러요.')
       : li('마인크래프트 런처에서 ', b('Vacation Minecraft (음성채팅)'), '을 골라 ', b('플레이'), '를 눌러요.',
         shot('4-launcher', '런처 아래쪽 목록을 열어 Vacation Minecraft (음성채팅)을 고르고 플레이를 누르는 예시')),
-    li('서버나 내 월드에 들어가서 ', key('I'), ' 키를 눌러요. ', b('셰이더 팩 폴더 열기'), '를 누르고, 열린 폴더에 ', b('BSL'), ' 파일을 넣어요. 압축은 풀지 않아요.',
-      shot('shader-4-folder', '게임에서 I 키를 누르고 셰이더 팩 폴더 열기를 누른 다음, 열린 폴더에 BSL 파일을 넣는 예시'),
+    li('서버나 내 월드에 들어가서 ', key('I'), ' 키를 눌러요. 목록에서 ', b('BSL'), '을 고르고 ', b('적용'), ', ', b('완료'), '를 차례로 눌러요. 화면의 빛과 그림자가 바뀌면 끝이에요!',
+      shot('shader-5-pick', '게임에서 I 키를 누르고, 목록에서 BSL을 고른 다음 적용과 완료를 차례로 누르는 예시'),
       el('p', { className: 'fine', textContent: '창이 안 열리면 한/영 키를 한 번 누르고 다시 해 보세요.' })),
-    li('게임으로 돌아와 목록에서 ', b('BSL'), '을 누르고 ', b('적용'), ', ', b('완료'), '를 차례로 눌러요. 화면의 빛과 그림자가 바뀌면 끝이에요!',
-      shot('shader-5-apply', '셰이더 팩 목록에서 BSL을 고르고 적용과 완료를 차례로 누르는 예시')),
     ...(profile === 'High' ? [] : [li('이 컴퓨터에 맞게 조금 가볍게 바꿔요. 다시 ', key('I'), ' 키를 누르고 ', b('셰이더 팩 설정...'), '으로 들어가 ', b('프로필'), '을 ', b(profile), '으로 바꾼 뒤 ', b('적용'), '을 눌러요.',
       shot('shader-6-profile', '셰이더 팩 설정을 누르고 프로필을 Medium으로 바꾼 다음 적용을 누르는 예시'))])),
   el('p', {}, '게임 중에 ', key('K'), ' 키를 누르면 쉐이더를 끄고 켤 수 있어요. ', profile === 'High' ? '끊기면 I 키 → 셰이더 팩 설정... → 프로필을 Medium으로 낮춰 보세요.' : '그래도 끊기면 프로필을 Low로 낮춰 보세요.'),
