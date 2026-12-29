@@ -29,25 +29,47 @@ async function startSong() {
     song = begin(b, VOLUME, { loop: true, loopStart: LOOP[0], loopEnd: LOOP[1] });
   } catch (e) { console.warn('음악을 틀지 못했습니다.', e); }
 }
-// 브라우저가 소리를 막아 두었으면 화면 아무 데나 누르거나 키를 누를 때 풀어 줌
-const TOUCH = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
-function unlock() {
-  if (audio?.state === 'suspended') audio.resume().catch(() => {});
-  if (audio?.state === 'running') TOUCH.forEach(t => removeEventListener(t, unlock, true));
+/* 휴대폰: Web Audio는 재생 중이라면서 소리가 안 나는 일이 있어, 음악은 일반 재생기(<audio>)로 틂 */
+const PHONE = matchMedia('(pointer: coarse)').matches, players = {};
+let failed = '';
+function player(name) {
+  if (!players[name]) {
+    const p = players[name] = new Audio(new URL(name, import.meta.url)); p.preload = 'auto'; p.volume = .8; // 아이폰은 volume을 무시함
+    if (name === 'march.mp3') p.onended = () => { p.currentTime = LOOP[0]; p.play().catch(() => {}); };
+  }
+  return players[name];
 }
-TOUCH.forEach(t => addEventListener(t, unlock, true));
+// 반드시 누르는 순간에 바로 불러야 함. 막히면 다음에 누를 때 unlock이 다시 시도함
+function playFile(name) { player(name).play().then(() => { failed = ''; }, e => { failed = e.name; }); }
+
+// 브라우저가 소리를 막거나 끊었으면 화면 아무 데나 누르거나 키를 누를 때 다시 풀어 줌
+function unlock() {
+  if (audio && audio.state !== 'running') audio.resume().catch(() => {});
+  if (PHONE && wanted && on && player('march.mp3').paused) playFile('march.mp3');
+}
+['pointerup', 'touchend', 'click', 'keydown'].forEach(t => addEventListener(t, unlock, true));
 // 다른 탭을 보는 동안에는 멈춤
-document.addEventListener('visibilitychange', () => { if (audio) (document.hidden ? audio.suspend() : audio.resume())?.catch?.(() => {}); });
+document.addEventListener('visibilitychange', () => {
+  if (audio) (document.hidden ? audio.suspend() : audio.resume())?.catch?.(() => {});
+  if (document.hidden) Object.values(players).forEach(p => p.pause()); else if (PHONE && wanted && on) playFile('march.mp3');
+});
+// 점검용: 주소 뒤에 ?sound 를 붙이면 소리 상태를 화면에 보여 줌
+if (location.search === '?sound') {
+  const box = document.createElement('pre'); box.style.cssText = 'position:fixed;left:8px;top:72px;z-index:9;margin:0;padding:8px;background:#000c;color:#fff;font-size:13px;pointer-events:none'; document.body.append(box);
+  setInterval(() => { const p = players['march.mp3']; box.textContent = `방식 ${PHONE ? '휴대폰' : 'PC'} / 소리 ${on ? '켜짐' : '꺼짐'}\n효과음 ${audio?.state ?? '없음'}\n음악 ${p ? `${p.paused ? '멈춤' : '재생'} ${p.currentTime.toFixed(1)}초 준비${p.readyState} 오류${p.error?.code ?? '없음'}` : song ? '재생' : '없음'}\n막힘 ${failed || '없음'}`; }, 300);
+}
 
 export const sound = {
   get on() { return on; },
-  toggle() { on = !on; try { localStorage.setItem('sound', on ? 'on' : 'off'); } catch {} if (on) { this.wake(); if (audio && wanted) startSong(); } else if (audio) fade(.15); },
+  toggle() { on = !on; try { localStorage.setItem('sound', on ? 'on' : 'off'); } catch {} if (on) { this.wake(); if (wanted) this.play(); } else { Object.values(players).forEach(p => p.pause()); if (audio) fade(.15); } },
   // 미리 받아 두기
-  preload() { load('march.mp3').catch(() => {}); load('finale.mp3').catch(() => {}); },
-  play() { this.wake(); wanted = true; if (audio && on) startSong(); },
+  preload() { if (PHONE) { player('march.mp3'); player('finale.mp3'); return; } load('march.mp3').catch(() => {}); load('finale.mp3').catch(() => {}); },
+  play() { this.wake(); wanted = true; if (!on) return; if (PHONE) { if (player('march.mp3').paused) playFile('march.mp3'); } else if (audio) startSong(); },
   // 상자를 열 때: 음악을 줄이고 팡파르와 폭죽
   async finale() {
-    this.wake(); wanted = false; if (!audio) return; fade(.5);
+    this.wake(); wanted = false;
+    if (PHONE) { player('march.mp3').pause(); if (on) playFile('finale.mp3'); return; }
+    if (!audio) return; fade(.5);
     if (!on) return;
     try { const b = await clip('finale.mp3'); if (on) begin(b, .34); } catch (e) { console.warn('효과음을 틀지 못했습니다.', e); }
   },
