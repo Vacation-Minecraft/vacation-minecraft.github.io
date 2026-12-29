@@ -76,12 +76,13 @@ export async function play({ $, calm, touch, say, showChest, setEyes }) {
 
   const label = () => { $('sound').textContent = sound.on ? '소리 켜짐' : '소리 꺼짐'; $('sound').setAttribute('aria-pressed', sound.on); };
   $('sound').onclick = () => { sound.toggle(); label(); }; label();
-  function follow() { sound.wake(); mode = 'turn'; $('bar').hidden = false; }
+  function follow() { sound.play(); mode = 'turn'; $('bar').hidden = false; }
   function arrive() {
-    mode = 'arrive'; $('hint').hidden = true; $('skip').hidden = $('sound').hidden = true;
+    mode = 'arrive'; $('hint').hidden = true; $('skip').hidden = true; $('bar').hidden = false; // 소리 버튼은 남겨 둠
     say(text.arrive, '상자 열기', open);
   }
-  function open() { mode = 'open'; lidGoal = 1; setTimeout(showChest, 900); }
+  let opened = false;
+  function open() { if (!opened) { opened = true; sound.finale(); } mode = 'open'; lidGoal = 1; setTimeout(showChest, 900); }
   function jump() { s = END; v = 0; turn = 1; $('talk').hidden = true; if (mode === 'wake') wakeUp(); arrive(); snap = true; }
   function wakeUp() { setEyes(1); document.body.classList.remove('asleep'); }
   const world = { closeChest() { lidGoal = 0; mode = 'arrive'; say(text.again, '상자 열기', open); } };
@@ -208,6 +209,7 @@ export async function play({ $, calm, touch, say, showChest, setEyes }) {
     requestAnimationFrame(frame);
   }
   if (location.hash === '#chest') { jump(); try { history.replaceState(null, '', location.pathname + location.search); } catch {} } // 새로고침하면 처음부터
+  sound.preload();
   requestAnimationFrame(frame);
   // 점검용: 주소 뒤에 ?debug 를 붙였을 때만
   if (location.search === '?debug') window.__village = { get mode() { return mode; }, go(p) { if (mode === 'wake') { wakeUp(); $('bar').hidden = false; } $('talk').hidden = true; mode = 'walk'; turn = 1; s = p * END; v = 0; snap = true; }, info: () => renderer.info.render };

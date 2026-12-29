@@ -1,12 +1,49 @@
-// 발소리와 눈 발자국
+// 발소리, 음악, 눈 발자국
 import * as THREE from '../../vendor/three.min.js';
 
 /* ---------- 발소리: 파일 없이 짧은 잡음으로 만듦 ---------- */
 let audio = null, noise = null, on = true;
 try { on = localStorage.getItem('sound') !== 'off'; } catch {}
+
+/* ---------- 음악: 라데츠키 행진곡 8비트 ---------- */
+const LOOP = [6.1692, 61.5538], VOLUME = .3;                       // 되풀이할 구간(초)
+const files = {};
+let song = null, wanted = false;                                  // wanted: 걷는 중이라 음악이 나와야 함
+const load = name => files[name] ||= fetch(new URL(name, import.meta.url)).then(r => { if (!r.ok) throw new Error(`${name}: ${r.status}`); return r.arrayBuffer(); }).catch(e => { delete files[name]; throw e; });
+const decoded = {};
+const clip = name => decoded[name] ||= load(name).then(b => audio.decodeAudioData(b.slice(0))).catch(e => { delete decoded[name]; throw e; });
+function begin(buffer, volume, options) {
+  const n = audio.createBufferSource(), g = audio.createGain();
+  n.buffer = buffer; Object.assign(n, options); g.gain.value = volume; n.connect(g).connect(audio.destination); n.start();
+  return { n, g };
+}
+function fade(sec) {
+  if (!song) return;
+  const { n, g } = song, t = audio.currentTime; song = null;
+  g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + sec); n.stop(t + sec + .05);
+}
+async function startSong() {
+  try {
+    const b = await clip('march.mp3');
+    if (!wanted || !on || song) return;                           // 받는 사이에 껐거나 이미 도착함
+    song = begin(b, VOLUME, { loop: true, loopStart: LOOP[0], loopEnd: LOOP[1] });
+  } catch (e) { console.warn('음악을 틀지 못했습니다.', e); }
+}
+// 다른 탭을 보는 동안에는 멈춤
+document.addEventListener('visibilitychange', () => { if (audio) (document.hidden ? audio.suspend() : audio.resume())?.catch?.(() => {}); });
+
 export const sound = {
   get on() { return on; },
-  toggle() { on = !on; try { localStorage.setItem('sound', on ? 'on' : 'off'); } catch {} if (on) this.wake(); },
+  toggle() { on = !on; try { localStorage.setItem('sound', on ? 'on' : 'off'); } catch {} if (on) { this.wake(); if (audio && wanted) startSong(); } else if (audio) fade(.15); },
+  // 미리 받아 두기
+  preload() { load('march.mp3').catch(() => {}); load('finale.mp3').catch(() => {}); },
+  play() { this.wake(); wanted = true; if (audio && on) startSong(); },
+  // 상자를 열 때: 음악을 줄이고 팡파르와 폭죽
+  async finale() {
+    this.wake(); wanted = false; if (!audio) return; fade(.5);
+    if (!on) return;
+    try { const b = await clip('finale.mp3'); if (on) begin(b, .34); } catch (e) { console.warn('효과음을 틀지 못했습니다.', e); }
+  },
   // 브라우저는 버튼을 누른 뒤에만 소리를 허락함
   wake() {
     try {
