@@ -1,0 +1,49 @@
+# Vacation Minecraft
+
+친구들이 함께하는 마인크래프트 서버의 안내 페이지입니다. 상자 안에서 음성채팅 설치기와 디스코드 초대장을 받을 수 있습니다.
+
+**https://vacation-minecraft.github.io** (상자로 바로 가기: 주소 뒤에 `#chest`)
+
+지금 테마는 한옥마을입니다. 눈을 뜨면 한복 입은 빨간 양이 있고, 한옥거리를 따라가면 상자가 나옵니다.
+
+## 고칠 곳
+
+`js/config.js`
+
+- `discordInvite`: 디스코드 초대 링크. 비워 두면 버튼이 "초대장 준비 중"으로 보입니다.
+- `theme`: 배경 테마. `themes` 폴더 안의 폴더 이름입니다.
+
+`main` 브랜치에 올리면 잠시 뒤 페이지에 반영됩니다.
+
+## 테마 바꾸기
+
+상자, 버튼, 설명서는 모든 테마가 함께 쓰고, 배경과 연출만 `themes/<이름>`에 있습니다.
+
+1. `themes/<새 이름>/scene.js`를 만듭니다. 내보낼 것은 `text`(화면에 나오는 말)와 `play`(장면을 만드는 함수) 두 가지입니다. `themes/hanok/scene.js` 맨 위에 설명이 있습니다.
+2. 같은 폴더에 `fallback.webp`(3D를 못 쓰는 PC에 보일 그림)와 `og.jpg`(링크를 공유할 때 보일 그림, 1200x630)를 넣습니다.
+3. `js/config.js`의 `theme`과 `index.html`의 `og:image` 주소를 새 이름으로 바꿉니다.
+
+설치기와 런처 프로필 이름은 테마와 상관없이 `Vacation Minecraft`라서 다시 설치할 필요가 없습니다.
+
+## 내 PC에서 보기
+
+`index.html`을 더블클릭하면 3D가 나오지 않습니다. 이 폴더에서 `python -m http.server`를 실행하고 `http://localhost:8000`을 여세요.
+
+## 설치기가 하는 일
+
+1. `.minecraft/versions/vacation-minecraft-voice-26.3`에 Fabric 실행 정보를 넣습니다.
+2. Modrinth에서 Simple Voice Chat을 받아 SHA-512로 확인한 뒤 `%APPDATA%\.vacation-minecraft\mods`에 넣습니다.
+3. 런처에 `Vacation Minecraft (음성채팅)` 프로필을 추가합니다. 런처 설정은 처음 한 번 `.vacation-backup`으로 복사해 둡니다.
+
+기존 월드, 설정, 다른 프로필은 바꾸지 않습니다. 관리자 권한도 쓰지 않습니다.
+
+서버에도 Simple Voice Chat 플러그인이 있어야 하고 UDP 24454 포트가 열려 있어야 음성이 됩니다.
+
+다시 만들기(Linux): `installer/build.sh`
+
+## 쓰인 것
+
+- three.js 0.188.0 (MIT, `vendor/three-LICENSE.txt`)
+- Galmuri11 글꼴 (SIL OFL 1.1, `fonts/Galmuri-LICENSE.txt`)
+
+비공식 팬 페이지이며 Mojang, Microsoft와 관련이 없습니다.

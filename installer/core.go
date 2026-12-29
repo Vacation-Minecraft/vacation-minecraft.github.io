@@ -1,0 +1,359 @@
+// 설치 과정: Fabric 프로필과 Simple Voice Chat 모드를 별도 폴더에 준비합니다.
+package main
+
+import (
+	"bytes"
+	"crypto/sha512"
+	_ "embed"
+	"encoding/base64"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
+	"strings"
+	"time"
+)
+
+const (
+	gameVersion = "26.3"
+	profileKey  = "vacation-minecraft-voice"
+	profileName = "Vacation Minecraft (음성채팅)"
+	versionID   = "vacation-minecraft-voice-" + gameVersion
+	folderName  = ".vacation-minecraft" // %APPDATA% 아래의 전용 게임 폴더
+	voiceMod    = "simple-voice-chat"
+	userAgent   = "Vacation-Minecraft/voice-installer/1.0 (https://vacation-minecraft.github.io)"
+)
+
+// 테스트에서만 바꿔 쓰는 주소
+var (
+	fabricMeta  = "https://meta.fabricmc.net"
+	modrinthAPI = "https://api.modrinth.com"
+)
+
+//go:embed icon.png
+var iconPNG []byte
+
+var client = &http.Client{Timeout: 3 * time.Minute}
+
+// userError는 화면에 그대로 보여 줄 안내입니다.
+type userError struct{ msg string }
+
+func (e userError) Error() string { return e.msg }
+
+type step func(percent int, text string)
+
+func get(u string) ([]byte, error) {
+	var last error
+	for try := 0; try < 3; try++ {
+		if try > 0 {
+			time.Sleep(time.Duration(try) * 800 * time.Millisecond)
+		}
+		body, retry, err := getOnce(u)
+		if err == nil {
+			return body, nil
+		}
+		last = err
+		if !retry {
+			break
+		}
+	}
+	return nil, last
+}
+
+func getOnce(u string) (body []byte, retry bool, err error) {
+	req, err := http.NewRequest("GET", u, nil)
+	if err != nil {
+		return nil, false, err
+	}
+	req.Header.Set("User-Agent", userAgent)
+	res, err := client.Do(req)
+	if err != nil {
+		return nil, true, err
+	}
+	defer res.Body.Close()
+	if res.StatusCode != 200 {
+		return nil, res.StatusCode >= 500 || res.StatusCode == 429, fmt.Errorf("%s: %s", u, res.Status)
+	}
+	body, err = io.ReadAll(io.LimitReader(res.Body, 200<<20))
+	return body, true, err
+}
+
+// launcherFiles는 설치된 런처의 프로필 파일을 찾습니다(일반판과 Microsoft Store판).
+func launcherFiles(mc string) []string {
+	var out []string
+	for _, n := range []string{"launcher_profiles.json", "launcher_profiles_microsoft_store.json"} {
+		p := filepath.Join(mc, n)
+		if st, err := os.Stat(p); err == nil && !st.IsDir() {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+func install(appData string, report step) error {
+	mc, game := filepath.Join(appData, ".minecraft"), filepath.Join(appData, folderName)
+
+	report(5, "마인크래프트를 찾고 있어요")
+	files := launcherFiles(mc)
+	if len(files) == 0 {
+		return userError{"마인크래프트 자바판을 찾지 못했어요.\n공식 런처를 설치해 한 번 실행한 뒤 다시 눌러 주세요."}
+	}
+
+	report(15, "모드를 실행할 Fabric 정보를 받고 있어요")
+	profile, err := fabricProfile()
+	if err != nil {
+		return fmt.Errorf("Fabric 정보를 받지 못했어요: %w", err)
+	}
+
+	report(35, "음성채팅 모드를 찾고 있어요")
+	mod, err := findVoiceMod()
+	if err != nil {
+		return err
+	}
+	report(45, "음성채팅 모드를 내려받고 있어요")
+	jar, err := get(mod.URL)
+	if err != nil {
+		return fmt.Errorf("음성채팅 모드를 내려받지 못했어요: %w", err)
+	}
+	if sum := sha512.Sum512(jar); !strings.EqualFold(hex.EncodeToString(sum[:]), mod.Hashes.SHA512) {
+		return userError{"내려받은 파일이 원본과 달라 설치를 멈췄어요.\n잠시 뒤 다시 눌러 주세요."}
+	}
+
+	// 여기부터 파일을 씁니다. 필요한 것을 모두 받은 뒤라 중간에 끊겨도 반쪽 설치가 남지 않습니다.
+	report(80, "파일을 넣고 있어요")
+	mods := filepath.Join(game, "mods")
+	if err := os.MkdirAll(mods, 0o755); err != nil {
+		return err
+	}
+	old, _ := filepath.Glob(filepath.Join(mods, "voicechat-*.jar"))
+	if err := writeFile(filepath.Join(mods, mod.name()), jar); err != nil {
+		return err
+	}
+	for _, p := range old {
+		if filepath.Base(p) != mod.name() {
+			os.Remove(p)
+		}
+	}
+	if err := seedOptions(mc, game); err != nil {
+		return err
+	}
+	vdir := filepath.Join(mc, "versions", versionID)
+	if err := os.MkdirAll(vdir, 0o755); err != nil {
+		return err
+	}
+	if err := writeFile(filepath.Join(vdir, versionID+".json"), profile); err != nil {
+		return err
+	}
+
+	report(92, "런처에 프로필을 추가하고 있어요")
+	now := time.Now().UTC().Format("2006-01-02T15:04:05.000Z")
+	entry := map[string]any{
+		"name": profileName, "type": "custom", "created": now, "lastUsed": now,
+		"icon":          "data:image/png;base64," + base64.StdEncoding.EncodeToString(iconPNG),
+		"lastVersionId": versionID, "gameDir": game,
+	}
+	for _, f := range files {
+		if err := editProfiles(f, func(p map[string]json.RawMessage) error {
+			raw, err := encode(entry, "")
+			p[profileKey] = raw
+			return err
+		}); err != nil {
+			return fmt.Errorf("런처 프로필을 추가하지 못했어요: %w", err)
+		}
+	}
+	report(100, "다 됐어요")
+	return nil
+}
+
+func remove(appData string, report step) error {
+	mc, game := filepath.Join(appData, ".minecraft"), filepath.Join(appData, folderName)
+	report(20, "프로필을 지우고 있어요")
+	for _, f := range launcherFiles(mc) {
+		if err := editProfiles(f, func(p map[string]json.RawMessage) error { delete(p, profileKey); return nil }); err != nil {
+			return err
+		}
+	}
+	report(60, "모드를 지우고 있어요")
+	for _, p := range []string{filepath.Join(mc, "versions", versionID), filepath.Join(game, "mods"), filepath.Join(game, ".fabric"), filepath.Join(game, "config", "voicechat")} {
+		if err := os.RemoveAll(p); err != nil {
+			return err
+		}
+	}
+	// 스크린샷 같은 개인 파일은 남깁니다. 폴더가 비었을 때만 지워집니다.
+	os.Remove(filepath.Join(game, "config"))
+	os.Remove(game)
+	report(100, "지웠어요")
+	return nil
+}
+
+/* ---------- Fabric ---------- */
+
+func fabricProfile() ([]byte, error) {
+	raw, err := get(fabricMeta + "/v2/versions/loader/" + gameVersion)
+	if err != nil {
+		return nil, err
+	}
+	var list []struct {
+		Loader struct {
+			Version string `json:"version"`
+			Stable  bool   `json:"stable"`
+		} `json:"loader"`
+	}
+	if err := json.Unmarshal(raw, &list); err != nil {
+		return nil, err
+	}
+	for _, l := range list {
+		if !l.Loader.Stable {
+			continue
+		}
+		raw, err := get(fabricMeta + "/v2/versions/loader/" + gameVersion + "/" + url.PathEscape(l.Loader.Version) + "/profile/json")
+		if err != nil {
+			return nil, err
+		}
+		var p map[string]json.RawMessage
+		if err := json.Unmarshal(raw, &p); err != nil {
+			return nil, err
+		}
+		if string(p["inheritsFrom"]) != `"`+gameVersion+`"` || p["mainClass"] == nil {
+			return nil, errors.New("예상과 다른 응답")
+		}
+		// 유저가 따로 깐 Fabric과 겹치지 않도록 이름을 바꿉니다.
+		p["id"] = json.RawMessage(`"` + versionID + `"`)
+		return encode(p, "  ")
+	}
+	return nil, errors.New("안정 버전이 없음")
+}
+
+/* ---------- Modrinth ---------- */
+
+type modFile struct {
+	URL      string `json:"url"`
+	Filename string `json:"filename"`
+	Primary  bool   `json:"primary"`
+	Hashes   struct {
+		SHA512 string `json:"sha512"`
+	} `json:"hashes"`
+}
+
+func (m modFile) name() string { return filepath.Base(strings.ReplaceAll(m.Filename, `\`, "/")) }
+
+func findVoiceMod() (modFile, error) {
+	q := url.Values{"game_versions": {`["` + gameVersion + `"]`}, "loaders": {`["fabric"]`}}
+	raw, err := get(modrinthAPI + "/v2/project/" + voiceMod + "/version?" + q.Encode())
+	if err != nil {
+		return modFile{}, fmt.Errorf("음성채팅 모드를 찾지 못했어요: %w", err)
+	}
+	var list []struct {
+		Type  string    `json:"version_type"`
+		Date  time.Time `json:"date_published"`
+		Files []modFile `json:"files"`
+	}
+	if err := json.Unmarshal(raw, &list); err != nil {
+		return modFile{}, err
+	}
+	// 정식판을 먼저, 그 안에서 최신을 고릅니다.
+	best := -1
+	for i, v := range list {
+		if len(v.Files) == 0 {
+			continue
+		}
+		if best < 0 || (v.Type == "release") != (list[best].Type == "release") && v.Type == "release" ||
+			(v.Type == "release") == (list[best].Type == "release") && v.Date.After(list[best].Date) {
+			best = i
+		}
+	}
+	if best < 0 {
+		return modFile{}, userError{"마인크래프트 " + gameVersion + "용 음성채팅 모드를 찾지 못했어요.\n서버 운영자에게 알려 주세요."}
+	}
+	f := list[best].Files[0]
+	for _, c := range list[best].Files {
+		if c.Primary {
+			f = c
+		}
+	}
+	if !strings.HasSuffix(f.name(), ".jar") || len(f.Hashes.SHA512) != 128 {
+		return modFile{}, errors.New("예상과 다른 모드 파일")
+	}
+	return f, nil
+}
+
+/* ---------- 파일 ---------- */
+
+// editProfiles는 런처 파일에서 profiles만 고치고 나머지는 그대로 둡니다.
+func editProfiles(path string, edit func(map[string]json.RawMessage) error) error {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	top := map[string]json.RawMessage{}
+	if err := json.Unmarshal(bytes.TrimPrefix(raw, []byte("\xef\xbb\xbf")), &top); err != nil {
+		return userError{"런처 설정 파일을 읽지 못했어요.\n마인크래프트 런처를 한 번 실행했다가 닫고 다시 눌러 주세요."}
+	}
+	profiles := map[string]json.RawMessage{}
+	if p, ok := top["profiles"]; ok && string(p) != "null" {
+		if err := json.Unmarshal(p, &profiles); err != nil {
+			return err
+		}
+	}
+	if err := edit(profiles); err != nil {
+		return err
+	}
+	if top["profiles"], err = encode(profiles, ""); err != nil {
+		return err
+	}
+	out, err := encode(top, "  ")
+	if err != nil {
+		return err
+	}
+	backup := path + ".vacation-backup"
+	if _, err := os.Stat(backup); errors.Is(err, os.ErrNotExist) {
+		if err := os.WriteFile(backup, raw, 0o644); err != nil {
+			return err
+		}
+	}
+	return writeFile(path, out)
+}
+
+func encode(v any, indent string) ([]byte, error) {
+	var b bytes.Buffer
+	e := json.NewEncoder(&b)
+	e.SetEscapeHTML(false)
+	e.SetIndent("", indent)
+	err := e.Encode(v)
+	return bytes.TrimSpace(b.Bytes()), err
+}
+
+// writeFile은 임시 파일에 다 쓴 뒤 바꿔 넣어, 중간에 꺼져도 원래 파일이 망가지지 않게 합니다.
+func writeFile(path string, data []byte) error {
+	tmp := path + ".tmp"
+	if err := os.WriteFile(tmp, data, 0o644); err != nil {
+		return err
+	}
+	if err := os.Rename(tmp, path); err != nil {
+		os.Remove(tmp)
+		return err
+	}
+	return nil
+}
+
+// seedOptions는 새 게임 폴더에 쓰던 언어만 옮깁니다. 이미 설정이 있으면 건드리지 않습니다.
+func seedOptions(mc, game string) error {
+	dst := filepath.Join(game, "options.txt")
+	if _, err := os.Stat(dst); err == nil {
+		return nil
+	}
+	lang := "lang:ko_kr"
+	if raw, err := os.ReadFile(filepath.Join(mc, "options.txt")); err == nil {
+		for _, l := range strings.Split(string(raw), "\n") {
+			if l = strings.TrimSpace(l); strings.HasPrefix(l, "lang:") {
+				lang = l
+			}
+		}
+	}
+	return os.WriteFile(dst, []byte(lang+"\n"), 0o644)
+}

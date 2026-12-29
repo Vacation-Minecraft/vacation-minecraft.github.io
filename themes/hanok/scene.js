@@ -1,0 +1,200 @@
+// 한옥마을 테마: 눈을 뜨면 한복 입은 빨간 양이 있고, 한옥거리를 따라가면 상자가 나옵니다.
+//
+// 새 테마를 만들 때는 themes/<이름>/scene.js 에서 두 가지만 내보내면 됩니다.
+//   text  화면에 나오는 말
+//   play  장면을 만들고 { closeChest() } 를 돌려주는 함수. 상자를 열 때 showChest()를 부릅니다.
+import * as T from '../../vendor/three.min.js';
+import { buildWorld, centerX, LAYOUT } from './world.js';
+import { makeSheep } from './sheep.js';
+import { sound, makeTrail } from './steps.js';
+
+export const text = {
+  hello: '일어나세요, 새해 아침이에요',
+  speaker: '빨간 양',
+  sign: '새해 한옥마을', // 대문 현판
+  wake: '일어났구나! 저 끝 마당에 새해 선물 상자가 있어. 나만 따라와.',
+  arrive: '여기야! 상자 안에 선물을 넣어 뒀어. 열어 봐.',
+  again: '또 필요하면 언제든 열어 봐.',
+  chest: '새해 상자',
+};
+
+const BLINK = [[0, 0], [1.5, 0], [2.2, .3], [2.55, .02], [2.9, .05], [3.5, .52], [3.75, .2], [4.7, 1]];
+function eyeAt(t) {
+  for (let i = 1; i < BLINK.length; i++) if (t < BLINK[i][0]) { const [a, x] = BLINK[i - 1], [b, y] = BLINK[i], k = (t - a) / (b - a); return x + (y - x) * k * k * (3 - 2 * k); }
+  return 1;
+}
+
+export async function play({ $, calm, touch, say, showChest, setEyes }) {
+  await Promise.race([document.fonts.load('bold 60px Galmuri11', text.sign + '새해복많이받으세요'), new Promise(r => setTimeout(r, 2500))]);
+
+  const small = Math.min(innerWidth, innerHeight) < 600, shadows = !small;
+  const renderer = new T.WebGLRenderer({ canvas: $('world'), antialias: !small, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 1.75));
+  renderer.shadowMap.enabled = shadows; renderer.shadowMap.type = T.PCFShadowMap;
+  const scene = new T.Scene(); scene.fog = new T.Fog('#f3dcc6', 34, 118);
+  const camera = new T.PerspectiveCamera(56, 1, .05, 600);
+  scene.add(new T.HemisphereLight('#dcebf8', '#c7b2a2', 2.3));
+  const sun = new T.DirectionalLight('#ffd9a6', 2.5); scene.add(sun, sun.target);
+  sun.castShadow = shadows; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03;
+  Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 90 });
+
+  const { chest } = buildWorld(scene, { shadows, signText: text.sign });
+  const sheep = makeSheep(); sheep.root.traverse(o => { if (o.isMesh && !shadows) o.castShadow = false; }); scene.add(sheep.root);
+
+  const trail = makeTrail(scene);
+
+  // 눈송이
+  const N = small ? 260 : 520, flakes = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) { flakes[i * 3] = Math.random() * 36 - 18; flakes[i * 3 + 1] = Math.random() * 14; flakes[i * 3 + 2] = Math.random() * 36 - 30; }
+  const snowGeo = new T.BufferGeometry(); snowGeo.setAttribute('position', new T.Float32BufferAttribute(flakes, 3));
+  const snow = new T.Points(snowGeo, new T.PointsMaterial({ color: '#ffffff', size: .075, fog: false })); snow.frustumCulled = false; scene.add(snow);
+
+  let redraw = 2;
+  const resize = () => { redraw = 2; const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < .8 ? 70 : w / h < 1.2 ? 62 : 54; camera.updateProjectionMatrix(); };
+  addEventListener('resize', resize); resize();
+
+  /* 상태: wake(얼굴이 코앞) → ready → turn → walk → arrive → open */
+  let snap = true, mode = "wake", clock = 0, s = 0, v = 0, boost = 0, turn = 0, lid = 0, lidGoal = 0, back = 0;
+  const START = 3.3, END = START - LAYOUT.stop, GAP = 5.3;          // 카메라가 걷는 거리
+  const seat = { x: -2.9, z: LAYOUT.chest + 1.7 };                 // 양이 마지막에 서는 자리 (세로 화면에서는 상자 가까이)
+  const pos = new T.Vector3(), look = new T.Vector3(), goal = new T.Vector3(), aim = new T.Vector3();
+  const ease = k => k * k * (3 - 2 * k), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+
+  const label = () => { $('sound').textContent = sound.on ? '소리 켜짐' : '소리 꺼짐'; $('sound').setAttribute('aria-pressed', sound.on); };
+  $('sound').onclick = () => { sound.toggle(); label(); }; label();
+  function follow() { sound.wake(); mode = 'turn'; $('bar').hidden = false; }
+  function arrive() {
+    mode = 'arrive'; $('hint').hidden = true; $('skip').hidden = $('sound').hidden = true;
+    say(text.arrive, '상자 열기', open);
+  }
+  function open() { mode = 'open'; lidGoal = 1; setTimeout(showChest, calm ? 0 : 900); }
+  function jump() { s = END; v = 0; turn = 1; $('talk').hidden = true; if (mode === 'wake') wakeUp(); arrive(); snap = true; }
+  function wakeUp() { setEyes(1); document.body.classList.remove('asleep'); }
+  const world = { closeChest() { lidGoal = 0; mode = 'arrive'; say(text.again, '상자 열기', open); } };
+  $('skip').onclick = jump;
+
+  // 스크롤, 밀기, 방향키로 걸음 조절
+  const push = d => { if (mode === 'walk') boost = clamp(boost + d, -9, 11); };
+  addEventListener('wheel', e => push(e.deltaY * .018), { passive: true });
+  let ty = null;
+  addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive: true });
+  addEventListener('touchmove', e => { const y = e.touches[0].clientY; if (ty !== null) push((ty - y) * .06); ty = y; }, { passive: true });
+  const keys = new Set();
+  const FWD = ['w', 'ㅈ', 'arrowup'], BACK = ['s', 'ㄴ', 'arrowdown'];
+  addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (FWD.includes(k) || BACK.includes(k)) keys.add(k); });
+  addEventListener('keyup', e => keys.delete(e.key.toLowerCase())); addEventListener('blur', () => keys.clear());
+  // 상자를 직접 눌러도 열림
+  const ray = new T.Raycaster(), ptr = new T.Vector2();
+  $('world').addEventListener('click', e => { if (mode !== 'arrive') return; ptr.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); ray.setFromCamera(ptr, camera); if (ray.intersectObject(chest.group, true).length) $('next').click(); });
+
+  /* 걸음: 몇 칸마다 한 발을 디디는지 */
+  const STRIDE = 1.85, HOOF = .62;
+  let sway = 0, foot = 0, hoof = 0, twist = 0;
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
+    let speed = 0;
+
+    if (mode === 'wake') {
+      const e = calm ? 1 : eyeAt(clock);
+      setEyes(e);
+      if (clock > 1.5 || calm) document.body.classList.remove('asleep');
+      if (clock > (calm ? 0 : 6.3)) { mode = 'ready'; if (calm) { back = 1; snap = true; } say(text.wake, '따라가기', follow); $('bar').hidden = false; }
+    }
+    if (mode !== 'wake') back = Math.min(1, back + dt / 1.1);
+    if (mode === 'turn') {
+      turn = Math.min(1, turn + dt / .9); speed = 1.2;
+      if (turn >= 1) { mode = 'walk'; $('hint').hidden = false; $('hint').textContent = touch ? '위로 밀면 더 빨리 걸어요' : '스크롤하거나 W 키를 누르면 더 빨리 걸어요'; if (calm) return jump(), requestAnimationFrame(frame); }
+    }
+    if (mode === 'walk') {
+      if (FWD.some(k => keys.has(k))) push(dt * 26); if (BACK.some(k => keys.has(k))) push(-dt * 34);
+      boost *= Math.exp(-dt * 1.5);
+      const want = clamp(4 + boost, -4, 15) * clamp((END - s) / 5 + .22, .22, 1);
+      v += (want - v) * Math.min(1, dt * 3.5); s = clamp(s + v * dt, 0, END); speed = Math.abs(v);
+      if (s > 14) $('hint').hidden = true;
+      if (s >= END - .05) arrive();
+    }
+    const pct = Math.round(s / END * 100), bar = document.querySelector('.walk');
+    bar.firstElementChild.style.clipPath = `inset(0 ${100 - pct}% 0 0)`; bar.setAttribute('aria-valuenow', pct);
+
+    /* 양 */
+    const camZ = START - s, near = ease(clamp((s - (END - 11)) / 9.5, 0, 1));
+    const lead = ease(clamp(s / 5, 0, 1)) * (GAP - START);
+    let z = camZ - START - lead, x = centerX(z) + (camera.aspect < .8 ? .3 : .85) * ease(clamp(s / 6, 0, 1));
+    const tall = camera.aspect < .8; seat.x = tall ? -1.75 : -2.9;
+    x += (seat.x - x) * near; z += (seat.z - z) * near;
+    const ahead = centerX(z - .6) - centerX(z + .6);
+    // 0이면 카메라를 봄, PI면 앞을 봄. 도착하면 다시 돌아봄
+    const face = .06 + .56 * ease(back);                             // 물러나며 몸을 살짝 틀어 한복을 보여 줌
+    let heading = face + (Math.PI - face) * ease(turn) - ahead * .8 * turn;
+    const round = ease(clamp((s - (END - 2.6)) / 2.4, 0, 1));
+    heading = heading * (1 - round) + (Math.PI * 2 + .42) * round;
+    // 가끔 잘 따라오나 뒤돌아봄
+    const glance = mode === 'walk' && near < .1 && s > 5 ? ease(clamp((Math.sin(s * .29 - 1.2) - .55) * 5, 0, 1)) : 0;
+    twist += (glance - twist) * Math.min(1, dt * 5); heading += twist * .5;
+    sheep.root.position.set(x, .06, z); sheep.root.rotation.y = heading;
+    sheep.update(clock, dt, mode === 'arrive' || mode === 'open' ? 0 : mode === 'ready' && back < 1 ? 1.4 : speed);
+    const yaw = mode === 'wake' ? -face + Math.sin(clock * .8) * .05 : mode === 'ready' ? .2 * back - face + Math.sin(clock * .9) * .1 : glance * 1.6;
+    sheep.head.rotation.y += (yaw - sheep.head.rotation.y) * Math.min(1, dt * (mode === 'walk' ? 6 : 9));
+    const tilt = mode === 'ready' ? Math.sin(clock * 1.3) * .07 : mode === 'wake' ? Math.sin((clock - 1.5) * 1.5) * .13 : 0; // 갸웃
+    sheep.head.rotation.z += (tilt - sheep.head.rotation.z) * Math.min(1, dt * 9);
+    sheep.head.rotation.x = speed > .5 ? Math.sin(clock * 9) * .03 : 0;
+
+    /* 양 발자국: 네 발을 번갈아 디딤 */
+    if (mode === 'walk' && Math.floor(s / HOOF) !== hoof) {
+      hoof = Math.floor(s / HOOF);
+      const side = hoof % 2 ? 1 : -1, end = hoof % 4 < 2 ? .3 : -.5, c = Math.cos(heading), q = Math.sin(heading);
+      if (v > 0) trail.print(x + c * side * .2 + q * end, z - q * side * .2 + c * end, heading);
+      sound.step(.035, 2600);
+    }
+    trail.update(dt);
+
+    /* 카메라 */
+    const up = ease(turn);
+    // 내 걸음: 한 발마다 위아래로 한 번, 두 발마다 좌우로 한 번 흔들림
+    const phase = s / STRIDE * Math.PI;
+    sway += ((mode === 'walk' && !calm ? clamp(speed / 3.4, 0, 1.25) : 0) - sway) * Math.min(1, dt * 5);
+    if (mode === 'walk' && Math.floor(s / STRIDE) !== foot) { foot = Math.floor(s / STRIDE); sound.step(.13, 1100); }
+    if (mode === 'wake') {
+      // 눈앞에 바짝 다가온 양 얼굴
+      const narrow = camera.aspect < .8, d = narrow ? .74 : .56;
+      sheep.root.updateMatrixWorld(true);
+      sheep.head.localToWorld(aim.set(0, 1.5, 7.5));
+      goal.set(aim.x + .02, aim.y - .015 + Math.sin(clock * 1.1) * .006, aim.z + d - .05 * ease(clamp((clock - 2.8) / 3, 0, 1)));
+      snap = true;
+    } else if (mode === 'ready') {
+      const portrait = camera.aspect < .8;
+      goal.set(portrait ? .2 : .5, 1.12 + Math.sin(clock * 1.1) * .012, portrait ? 3.7 : 3.2);
+      aim.set(portrait ? -.1 : -.12, portrait ? .42 : .52, 0);
+    } else {
+      goal.set(centerX(camZ) * up + .5 * (1 - up), 1.12 + .83 * up, camZ);
+      const lz = camZ - 9;
+      aim.set((centerX(lz) + centerX(camZ - 5)) / 2, 1.55 - .1 * up, lz);
+      if (near > 0) aim.lerp(new T.Vector3(tall ? -.75 : -.55, tall ? .7 : 1.15, LAYOUT.chest), near);
+      if (lidGoal) goal.lerp(new T.Vector3(0, 2.7, LAYOUT.chest + 4.3), ease(lid));
+      if (lidGoal) aim.lerp(new T.Vector3(0, 1.1, LAYOUT.chest), ease(lid));
+    }
+    const k = snap ? 1 : 1 - Math.exp(-dt * (mode === 'walk' ? 7 : mode === 'ready' ? 3.2 : 4)); snap = false;
+    pos.lerp(goal, k); look.lerp(aim, k);
+    const lift = Math.abs(Math.sin(phase)) * .095 * sway, side = Math.cos(phase) * .06 * sway;
+    camera.position.set(pos.x + side, pos.y + lift - .03 * sway, pos.z);
+    camera.lookAt(look.x + side * .4, look.y + lift * .35, look.z); camera.rotateZ(-side * .16);
+
+    lid += (lidGoal - lid) * Math.min(1, dt * 4); chest.setOpen(ease(clamp(lid, 0, 1)));
+
+    /* 빛과 눈 */
+    sun.target.position.set(pos.x, 0, pos.z - 12); sun.position.set(pos.x + 22, 30, pos.z - 2);
+    for (let i = 0; i < N; i++) { const a = i * 3; flakes[a + 1] -= dt * (.7 + (i % 5) * .12); flakes[a] += Math.sin(clock + i) * dt * .15; if (flakes[a + 1] < 0) flakes[a + 1] += 14; }
+    snowGeo.attributes.position.array.set(flakes); snowGeo.attributes.position.needsUpdate = true; snow.position.set(pos.x, 0, pos.z);
+
+    // 상자를 다 연 뒤에는 화면이 멈춰 있으므로 그리지 않아 배터리를 아낌
+    if (mode !== 'open' || $('chest').hidden || lid < .995) redraw = 2;
+    if (redraw-- > 0) renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+  if (location.hash === '#chest') jump();
+  requestAnimationFrame(frame);
+  // 점검용: 주소 뒤에 ?debug 를 붙였을 때만
+  if (location.search === '?debug') window.__village = { get mode() { return mode; }, go(p) { if (mode === 'wake') { wakeUp(); $('bar').hidden = false; } $('talk').hidden = true; mode = 'walk'; turn = 1; s = p * END; v = 0; snap = true; }, info: () => renderer.info.render };
+  return world;
+}
