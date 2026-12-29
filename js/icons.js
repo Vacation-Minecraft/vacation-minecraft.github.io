@@ -8,5 +8,5 @@ const ART = {
 };
 export function drawIcon(canvas, name) {
   const g = canvas.getContext('2d');
-  ART[name].forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.') { g.fillStyle = PALETTE[c]; g.fillRect(x, y, 1, 1); } }));
+  ART[name]?.forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.') { g.fillStyle = PALETTE[c]; g.fillRect(x, y, 1, 1); } }));
 }

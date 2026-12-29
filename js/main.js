@@ -15,7 +15,7 @@ document.querySelectorAll('.icon').forEach(c => drawIcon(c, c.dataset.icon));
 const slots = document.querySelector('.slots');
 for (let i = 0; i < 27; i++) {
   const cell = document.createElement('div'), item = { 10: ['horn', 'voice'], 12: ['letter', 'invite'], 14: ['pc', 'pc'], 16: ['book', 'book'] }[i];
-  if (item) {
+  if (item && $(`item-${item[1]}`)) {
     const c = document.createElement('canvas'); c.width = c.height = 16; drawIcon(c, item[0]);
     cell.className = 'full'; cell.append(c);
     cell.onclick = () => { const a = $(`item-${item[1]}`); a.scrollIntoView({ block: 'center' }); a.classList.add('lit'); setTimeout(() => a.classList.remove('lit'), 900); a.querySelector('.stone').focus(); };
@@ -27,7 +27,7 @@ $('size').textContent = `, ${CONFIG.installerSize}`;
 const invite = $('invite');
 if (/^https:\/\/(discord\.gg|discord\.com\/invite)\//.test(CONFIG.discordInvite)) { invite.href = CONFIG.discordInvite; invite.target = '_blank'; }
 else { invite.setAttribute('aria-disabled', 'true'); invite.textContent = '초대장 준비 중'; }
-$('check').onclick = () => { const open = $('pc').hidden; if (open) checkPc($('pc')); $('pc').hidden = !open; $('check').textContent = open ? '결과 닫기' : '내 PC 확인하기'; $('check').setAttribute('aria-expanded', open); };
+if ($('check')) $('check').onclick = () => { const open = $('pc').hidden; if (open) checkPc($('pc')); $('pc').hidden = !open; $('check').textContent = open ? '결과 닫기' : '내 PC 확인하기'; $('check').setAttribute('aria-expanded', open); }; // 예전 index.html이 남아 있으면 버튼이 없을 수 있음
 $('read').onclick = () => { const open = $('guide').hidden; $('guide').hidden = !open; $('read').textContent = open ? '설명서 덮기' : '설명서 펼치기'; $('read').setAttribute('aria-expanded', open); };
 
 function showChest() { $('talk').hidden = $('hint').hidden = $('bar').hidden = true; $('chest').hidden = false; $('chest-title').focus({ preventScroll: true }); }
@@ -87,7 +87,9 @@ const eyes = document.querySelector('.eyes');
 const setEyes = v => { eyes.style.setProperty('--open', v); $('world').style.filter = v >= 1 ? '' : `blur(${((1 - v) * 10).toFixed(1)}px)`; };
 
 /* ---------- 시작 ---------- */
+window.started = true; // 여기까지 왔으면 파일이 서로 맞는 것
 start().catch(err => {
+  if (err instanceof SyntaxError && window.freshen?.()) return; // 장면 파일끼리 버전이 섞인 경우
   console.warn('3D 화면을 만들지 못해 상자만 보여 줍니다.', err);
   world = null; setEyes(1);
   document.body.classList.remove('asleep'); document.body.classList.add('no3d'); showChest();

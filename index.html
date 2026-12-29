@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://vacation-minecraft.github.io/themes/hanok/og.jpg">
 <link rel="icon" href="img/icon.png">
 <link rel="preload" href="fonts/Galmuri11-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body class="asleep">
 <canvas id="world" aria-hidden="true"></canvas>
@@ -102,7 +102,20 @@
 </main>
 
 <noscript><style>.eyes,#hello{display:none}#chest{display:block!important}</style></noscript>
+<script>
+// 예전 파일과 새 파일이 섞여 시작하지 못하면, 새 파일을 받아 한 번만 다시 엽니다.
+window.freshen = function () {
+  try {
+    if (Date.now() - (sessionStorage.fresh || 0) < 60000) return false;
+    sessionStorage.fresh = Date.now();
+  } catch (e) { return false; }
+  var here = location.href.split('#')[0], urls = performance.getEntriesByType('resource').map(function (r) { return r.name; }).filter(function (u) { return u.indexOf(location.origin) === 0 && /\.(js|css)(\?|$)/.test(u); });
+  Promise.all(urls.concat(here).map(function (u) { return fetch(u, { cache: 'reload' }).catch(function () {}); })).then(function () { location.reload(); });
+  return true;
+};
+addEventListener('error', function (e) { if (!window.started && (e.message || e.target.tagName === 'SCRIPT')) window.freshen(); }, true);
+</script>
 <!-- css나 js를 고치면 v 숫자를 올려 주세요. 방문자 브라우저에 예전 파일이 섞이지 않습니다. -->
-<script type="module" src="js/main.js?v=3"></script>
+<script type="module" src="js/main.js?v=4"></script>
 </body>
 </html>
