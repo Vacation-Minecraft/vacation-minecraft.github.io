@@ -67,18 +67,18 @@ export async function play({ $, calm, touch, say, showChest, setEyes }) {
     mode = 'arrive'; $('hint').hidden = true; $('skip').hidden = $('sound').hidden = true;
     say(text.arrive, '상자 열기', open);
   }
-  function open() { mode = 'open'; lidGoal = 1; setTimeout(showChest, calm ? 0 : 900); }
+  function open() { mode = 'open'; lidGoal = 1; setTimeout(showChest, 900); }
   function jump() { s = END; v = 0; turn = 1; $('talk').hidden = true; if (mode === 'wake') wakeUp(); arrive(); snap = true; }
   function wakeUp() { setEyes(1); document.body.classList.remove('asleep'); }
   const world = { closeChest() { lidGoal = 0; mode = 'arrive'; say(text.again, '상자 열기', open); } };
   $('skip').onclick = jump;
 
   // 스크롤, 밀기, 방향키로 걸음 조절
-  const push = d => { if (mode === 'walk') boost = clamp(boost + d, -9, 11); };
-  addEventListener('wheel', e => push(e.deltaY * .018), { passive: true });
+  const push = d => { if (mode === 'walk') boost = clamp(boost + d, -6, 3.5); }; // 아무리 밀어도 거리를 건너뛰지 않게
+  addEventListener('wheel', e => push(e.deltaY * .006), { passive: true });
   let ty = null;
   addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive: true });
-  addEventListener('touchmove', e => { const y = e.touches[0].clientY; if (ty !== null) push((ty - y) * .06); ty = y; }, { passive: true });
+  addEventListener('touchmove', e => { const y = e.touches[0].clientY; if (ty !== null) push((ty - y) * .025); ty = y; }, { passive: true });
   const keys = new Set();
   const FWD = ['w', 'ㅈ', 'arrowup'], BACK = ['s', 'ㄴ', 'arrowdown'];
   addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (FWD.includes(k) || BACK.includes(k)) keys.add(k); });
@@ -96,20 +96,20 @@ export async function play({ $, calm, touch, say, showChest, setEyes }) {
     let speed = 0;
 
     if (mode === 'wake') {
-      const e = calm ? 1 : eyeAt(clock);
+      const e = eyeAt(clock);
       setEyes(e);
-      if (clock > 1.5 || calm) document.body.classList.remove('asleep');
-      if (clock > (calm ? 0 : 6.3)) { mode = 'ready'; if (calm) { back = 1; snap = true; } say(text.wake, '따라가기', follow); $('bar').hidden = false; }
+      if (clock > 1.5) document.body.classList.remove('asleep');
+      if (clock > 7.2) { mode = 'ready'; say(text.wake, '따라가기', follow); $('bar').hidden = false; }
     }
     if (mode !== 'wake') back = Math.min(1, back + dt / 1.1);
     if (mode === 'turn') {
       turn = Math.min(1, turn + dt / .9); speed = 1.2;
-      if (turn >= 1) { mode = 'walk'; $('hint').hidden = false; $('hint').textContent = touch ? '위로 밀면 더 빨리 걸어요' : '스크롤하거나 W 키를 누르면 더 빨리 걸어요'; if (calm) return jump(), requestAnimationFrame(frame); }
+      if (turn >= 1) { mode = 'walk'; $('hint').hidden = false; $('hint').textContent = touch ? '위로 밀면 더 빨리 걸어요' : '스크롤하거나 W 키를 누르면 더 빨리 걸어요'; }
     }
     if (mode === 'walk') {
-      if (FWD.some(k => keys.has(k))) push(dt * 26); if (BACK.some(k => keys.has(k))) push(-dt * 34);
+      if (FWD.some(k => keys.has(k))) push(dt * 14); if (BACK.some(k => keys.has(k))) push(-dt * 22);
       boost *= Math.exp(-dt * 1.5);
-      const want = clamp(4 + boost, -4, 15) * clamp((END - s) / 5 + .22, .22, 1);
+      const want = clamp(4 + boost, -3, 7.5) * clamp((END - s) / 5 + .22, .22, 1);
       v += (want - v) * Math.min(1, dt * 3.5); s = clamp(s + v * dt, 0, END); speed = Math.abs(v);
       if (s > 14) $('hint').hidden = true;
       if (s >= END - .05) arrive();
@@ -192,7 +192,7 @@ export async function play({ $, calm, touch, say, showChest, setEyes }) {
     if (redraw-- > 0) renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }
-  if (location.hash === '#chest') jump();
+  if (location.hash === '#chest') { jump(); try { history.replaceState(null, '', location.pathname + location.search); } catch {} } // 새로고침하면 처음부터
   requestAnimationFrame(frame);
   // 점검용: 주소 뒤에 ?debug 를 붙였을 때만
   if (location.search === '?debug') window.__village = { get mode() { return mode; }, go(p) { if (mode === 'wake') { wakeUp(); $('bar').hidden = false; } $('talk').hidden = true; mode = 'walk'; turn = 1; s = p * END; v = 0; snap = true; }, info: () => renderer.info.render };

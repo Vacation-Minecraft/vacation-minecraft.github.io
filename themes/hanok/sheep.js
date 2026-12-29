@@ -79,13 +79,15 @@ export function makeSheep() {
   // 머리
   const head = new THREE.Group(); head.position.set(0, 18.6, 6.4); root.add(head);
   box(head, 8.4, 8.8, 6.4, 0, 1.8, 2.6, { side: wool, top: woolTop });
-  const K = '#15100f', W = '#ffffff', S = '#d6c2b6', R = '#b9343d', P = '#eba7a4', Q = '#d98e8d', D = '#c2aa9c';
-  const map = [[R, R, R, R, R, R], [S, S, S, S, S, S], [K, W, S, S, W, K], [S, S, S, S, S, S], [R, S, P, P, S, R], [R, S, Q, Q, D, R]];
-  const face = lam(texture(6, 6, g => map.forEach((row, y) => row.forEach((c, x) => px(g, c, x, y))), false));
+  const K = '#15100f', S = '#d6c2b6', R = '#b9343d', P = '#eba7a4', Q = '#d98e8d', D = '#c2aa9c';
+  const map = [[R, R, R, R, R, R], [S, S, S, S, S, S], [S, S, S, S, S, S], [S, S, S, S, S, S], [R, S, P, P, S, R], [R, S, Q, Q, D, R]];
+  // 한 칸을 2x2로 나눠 그리고, 눈은 ^ ^ 모양으로 웃게 함
+  const smile = ['.XX.', 'X..X'];
+  const face = lam(texture(12, 12, g => {
+    map.forEach((row, y) => row.forEach((c, x) => px(g, c, x * 2, y * 2, 2, 2)));
+    for (const ex of [0, 8]) smile.forEach((row, y) => [...row].forEach((c, x) => { if (c === 'X') px(g, K, ex + x, 4 + y); }));
+  }, false));
   box(head, 7, 7.2, 1.8, 0, 1.5, 6.6, { side: wool, front: face, top: woolTop });
-  // 눈꺼풀: 깜빡일 때만 보임
-  const lids = [-2.33, 2.33].map(x => { const l = box(head, 2.36, 1.24, .1, x, 2.1, 7.52, lam(texture(1, 1, g => px(g, '#c0a99c', 0, 0), false))); l.visible = false; return l; });
-
   root.scale.setScalar(1 / 16);
   let walk = 0;
   return {
@@ -96,7 +98,6 @@ export function makeSheep() {
       legs[0].rotation.x = s * amp; legs[3].rotation.x = s * amp; legs[1].rotation.x = -s * amp; legs[2].rotation.x = -s * amp;
       body.position.y = Math.abs(Math.cos(walk)) * amp * .9 + Math.sin(t * 1.8) * .12;
       tails.forEach((p, i) => { p.rotation.x = -Math.abs(s) * amp * .5 + Math.sin(t * 2 + i) * .03; });
-      const blink = (t % 3.7) < .13; lids.forEach(l => { l.visible = blink; });
     },
   };
 }
