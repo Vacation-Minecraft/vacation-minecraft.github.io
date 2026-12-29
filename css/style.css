@@ -27,6 +27,7 @@ h1,h2,h3,p,ol{margin:0}
 body:not(.asleep) #hello{opacity:0;visibility:hidden}
 #tap{position:fixed;left:0;right:0;top:calc(50% + clamp(40px,8vw,52px));padding:0 24px;text-align:center;color:#d9c9b8;font-size:16px;pointer-events:none}
 body:not(.asleep) #tap{display:none}
+#hello.typing + #tap{visibility:hidden}
 @media(prefers-reduced-motion:no-preference){#tap{animation:tap 2.4s ease-in-out infinite}@keyframes tap{50%{opacity:.45}}}
 
 /* 돌 버튼 */

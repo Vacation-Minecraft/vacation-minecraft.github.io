@@ -34,51 +34,48 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && !$('chest').hidden)
 
 /* ---------- 대화 ---------- */
 let action = null, typing = null;
+const TALK = 75, HELLO = 120, REST = { '.': 330, '!': 330, '?': 330, ',': 250 }; // 한 글자가 나오는 간격(1/1000초)과 문장 부호에서 쉬는 시간
 function say(text, button, fn) {
   $('next').textContent = button; $('next').classList.add('wait'); $('talk').hidden = false; $('hint').hidden = true; action = fn;
-  type(text, () => { $('next').classList.remove('wait'); $('next').focus({ preventScroll: true }); });
+  type($('line'), text, TALK, () => !$('talk').hidden, () => { $('next').classList.remove('wait'); $('next').focus({ preventScroll: true }); });
 }
 $('next').onclick = () => { const f = action; action = null; $('talk').hidden = true; f?.(); };
 
-// 타이핑 효과: 한글은 ㅇ, 이, 일 순서로 치는 것처럼 한 글자씩 완성됨
-const FIRST = [...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'], KEY = 42, REST = { '.': 330, '!': 330, '?': 330, ',': 170, ' ': 30 };
-function strokes(ch) {
-  const n = ch.charCodeAt(0) - 0xac00;
-  if (n < 0 || n > 11171) return [ch];
-  const open = String.fromCharCode(0xac00 + n - n % 28);
-  return n % 28 ? [FIRST[Math.floor(n / 588)], open, ch] : [FIRST[Math.floor(n / 588)], ch];
+let greeting = '';
+function greet(text) {
+  if (text === greeting) return;
+  greeting = text; $('hello').className = 'typing'; // 인사가 끝나야 눌러 달라는 안내가 보임
+  type($('hello'), text, HELLO, () => document.body.classList.contains('asleep'), () => { $('hello').className = ''; });
 }
-function type(text, done) {
+
+// 한 글자씩 나타내기. alive()가 거짓이 되면 그만둠
+function type(place, text, pace, alive, done) {
   cancelAnimationFrame(typing?.id);
-  const steps = []; let at = 250;
-  [...text].forEach((ch, i, all) => {
-    for (const part of strokes(ch)) { steps.push([at, all.slice(0, i).join('') + part, all.slice(i + 1).join('')]); at += KEY; }
-    at += REST[ch] || 0;
-  });
+  const chars = [...text], span = (name, s) => { const el = document.createElement('span'); el.className = name; el.textContent = s; return el; };
   // 아직 안 나온 글자도 투명하게 자리를 잡아 두어 줄이 밀리지 않음. 화면 낭독기에는 문장을 한 번에 전달
-  const full = document.createElement('span'), shown = document.createElement('span'), rest = document.createElement('span');
-  full.className = 'sr'; full.textContent = text; shown.ariaHidden = rest.ariaHidden = 'true'; rest.className = 'rest'; rest.textContent = text;
-  $('line').replaceChildren(full, shown, rest);
-  const from = performance.now(), job = typing = { finish() { cancelAnimationFrame(job.id); typing = null; shown.textContent = text; rest.textContent = ''; done(); } };
-  let k = 0;
+  const box = span('', ''), shown = span('', ''), rest = span('rest', text);
+  shown.ariaHidden = rest.ariaHidden = 'true'; box.append(span('sr', text), shown, rest); place.replaceChildren(box);
+  const job = typing = { alive, talk: place.id === 'line', finish() { cancelAnimationFrame(job.id); typing = null; shown.textContent = text; rest.textContent = ''; done(); } };
+  let k = 0, wait = 250, last = performance.now();
   (function tick() {
-    if ($('talk').hidden) { typing = null; return; }
-    const t = performance.now() - from;
-    while (k < steps.length && steps[k][0] <= t) k++;
-    if (k) { shown.textContent = steps[k - 1][1]; rest.textContent = steps[k - 1][2]; }
-    if (k === steps.length) return job.finish();
+    if (!alive()) { typing = null; return; }
+    const now = performance.now(); wait -= Math.min(250, now - last); last = now; // 화면이 잠깐 멈춰도 글자가 한꺼번에 나오지 않음
+    const before = k;
+    while (k < chars.length && wait <= 0) { wait += pace + (REST[chars[k]] || 0); k++; }
+    if (k !== before) { shown.textContent = chars.slice(0, k).join(''); rest.textContent = chars.slice(k).join(''); }
+    if (k === chars.length) return job.finish();
     job.id = requestAnimationFrame(tick);
   })();
 }
-// 말하는 중에 화면을 누르면 끝까지 바로 보여 줌. 위쪽 버튼은 원래대로 동작
-addEventListener('click', e => {
-  if (!typing || $('talk').hidden || e.target.closest?.('#bar, #chest')) return;
-  e.preventDefault(); e.stopPropagation(); typing.finish();
-}, true);
+// 글자가 나오는 중에 누르면 끝까지 바로 보여 줌. 위쪽 버튼은 원래대로 동작
+const busy = e => typing?.alive() && !e.target.closest?.('#bar, #chest');
+addEventListener('pointerup', e => { if (busy(e)) e.stopPropagation(); }, true);
+addEventListener('click', e => { if (busy(e)) { e.preventDefault(); e.stopPropagation(); typing.finish(); } }, true);
 addEventListener('keydown', e => {
-  if (!typing || $('talk').hidden || e.repeat || !['Enter', ' '].includes(e.key) || e.target.closest?.('#bar, #chest')) return;
+  if (!busy(e) || e.repeat || (typing.talk ? !['Enter', ' '].includes(e.key) : ['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key))) return;
   e.preventDefault(); e.stopPropagation(); typing.finish();
 }, true);
+greet($('hello').textContent);
 
 /* ---------- 눈꺼풀 ---------- */
 const eyes = document.querySelector('.eyes');
@@ -93,7 +90,7 @@ start().catch(err => {
 
 async function start() {
   const theme = await import(new URL('scene.js', base));
-  $('hello').textContent = theme.text.hello;
+  greet(theme.text.hello);
   document.querySelector('.who').textContent = theme.text.speaker;
   $('chest-title').textContent = theme.text.chest;
   document.body.style.setProperty('--fallback', `url(${new URL('fallback.webp', base)})`);
