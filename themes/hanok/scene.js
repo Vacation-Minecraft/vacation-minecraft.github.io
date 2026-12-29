@@ -10,6 +10,7 @@ import { sound, makeTrail } from './steps.js';
 
 export const text = {
   hello: '일어나세요, 새해 아침이에요',
+  tap: '화면을 누르면 눈을 떠요',
   speaker: '빨간 양',
   sign: '새해 한옥마을', // 대문 현판
   wake: '일어났구나! 저 끝 마당에 새해 선물 상자가 있어. 나만 따라와.',
@@ -67,6 +68,14 @@ export async function play({ $, calm, touch, say, showChest, setEyes }) {
   const resize = () => { redraw = 2; const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < .8 ? 70 : w / h < 1.2 ? 62 : 54; camera.updateProjectionMatrix(); };
   addEventListener('resize', resize); resize();
 
+  // 브라우저는 한 번 눌러야 소리를 내 주므로, 눈을 감고 기다렸다가 누르면 노래와 함께 눈을 뜸
+  let asleep = location.hash !== '#chest';
+  function openEyes(e) {
+    if (!asleep || ['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+    asleep = false; $('tap').hidden = true; sound.play();
+  }
+  if (asleep) { $('tap').textContent = text.tap; $('tap').hidden = false; ['pointerup', 'click', 'keydown'].forEach(t => addEventListener(t, openEyes)); }
+
   /* 상태: wake(얼굴이 코앞) → ready → turn → walk → arrive → open */
   let snap = true, mode = "wake", clock = 0, s = 0, v = 0, boost = 0, turn = 0, lid = 0, lidGoal = 0, back = 0;
   const START = 3.3, END = START - LAYOUT.stop, GAP = 5.3;          // 카메라가 걷는 거리
@@ -107,7 +116,7 @@ export async function play({ $, calm, touch, say, showChest, setEyes }) {
   let sway = 0, foot = 0, hoof = 0, twist = 0;
   let last = performance.now();
   function frame(now) {
-    const gap = (now - last) / 1000, dt = Math.min(.25, gap); last = now; clock += dt; // 느린 PC에서도 같은 시간에 진행
+    const gap = (now - last) / 1000, dt = Math.min(.25, gap); last = now; if (!asleep) clock += dt; // 느린 PC에서도 같은 시간에 진행
     lighten(gap);
     let speed = 0;
 
@@ -208,7 +217,6 @@ export async function play({ $, calm, touch, say, showChest, setEyes }) {
     if (redraw-- > 0) renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }
-  if (location.hash !== '#chest') sound.play(); // 눈 뜰 때부터 노래. 브라우저가 막으면 처음 누르는 순간 시작
   if (location.hash === '#chest') { jump(); try { history.replaceState(null, '', location.pathname + location.search); } catch {} } // 새로고침하면 처음부터
   sound.preload();
   requestAnimationFrame(frame);

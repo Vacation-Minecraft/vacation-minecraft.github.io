@@ -25,6 +25,9 @@ h1,h2,h3,p,ol{margin:0}
 .down{bottom:-8vh;border-radius:50% 50% 0 0/34% 34% 0 0;transform:translateY(calc(var(--open)*104%))}
 #hello{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--paper);font-size:clamp(24px,5vw,36px);line-height:1.4;pointer-events:none;transition:opacity .5s}
 body:not(.asleep) #hello{opacity:0;visibility:hidden}
+#tap{position:fixed;left:0;right:0;top:calc(50% + clamp(40px,8vw,52px));padding:0 24px;text-align:center;color:#d9c9b8;font-size:16px;pointer-events:none}
+body:not(.asleep) #tap{display:none}
+@media(prefers-reduced-motion:no-preference){#tap{animation:tap 2.4s ease-in-out infinite}@keyframes tap{50%{opacity:.45}}}
 
 /* 돌 버튼 */
 .stone{display:inline-grid;place-items:center;min-height:48px;padding:8px 20px;border:2px solid #16110f;border-radius:0;background:#77736f;color:#fff;font:inherit;font-weight:700;text-decoration:none;text-align:center;text-shadow:2px 2px 0 #2b2826;box-shadow:inset 2px 2px 0 #aaa6a1,inset -2px -4px 0 #524e4b;cursor:pointer;touch-action:manipulation}
