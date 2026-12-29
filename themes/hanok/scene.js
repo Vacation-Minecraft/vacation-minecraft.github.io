@@ -49,6 +49,20 @@ export async function play({ $, calm, touch, say, showChest, setEyes }) {
   const snowGeo = new T.BufferGeometry(); snowGeo.setAttribute('position', new T.Float32BufferAttribute(flakes, 3));
   const snow = new T.Points(snowGeo, new T.PointsMaterial({ color: '#ffffff', size: .075, fog: false })); snow.frustumCulled = false; scene.add(snow);
 
+  // 느린 PC에서는 화질을 한 단계씩 낮춰 부드럽게 함
+  let slow = 0, count = 0, level = 0;
+  function lighten(gap) {
+    if (level > 3 || gap > 1) return;
+    slow += gap;
+    if (++count < 20) return;
+    if (slow / count > .042) {
+      level++;
+      if (level === 2) { sun.castShadow = false; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); }
+      else { renderer.setPixelRatio(renderer.getPixelRatio() * .72); resize(); }
+    }
+    slow = count = 0;
+  }
+
   let redraw = 2;
   const resize = () => { redraw = 2; const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < .8 ? 70 : w / h < 1.2 ? 62 : 54; camera.updateProjectionMatrix(); };
   addEventListener('resize', resize); resize();
@@ -92,7 +106,8 @@ export async function play({ $, calm, touch, say, showChest, setEyes }) {
   let sway = 0, foot = 0, hoof = 0, twist = 0;
   let last = performance.now();
   function frame(now) {
-    const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
+    const gap = (now - last) / 1000, dt = Math.min(.25, gap); last = now; clock += dt; // 느린 PC에서도 같은 시간에 진행
+    lighten(gap);
     let speed = 0;
 
     if (mode === 'wake') {
