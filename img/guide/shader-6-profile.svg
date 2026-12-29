@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" font-family="Malgun Gothic,Apple SD Gothic Neo,Noto Sans KR,sans-serif">
+<rect x="0" y="0" width="480" height="270" fill="#4d3a2c" stroke="none" stroke-width="1" rx="0"/>
+<text x="240" y="24" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">셰이더 팩 설정</text>
+<rect x="0" y="36" width="480" height="146" fill="#2b2019" stroke="none" stroke-width="1" rx="0"/>
+<text x="240" y="64" font-size="15" fill="#ffe066" font-weight="700" text-anchor="middle">BSL_v….zip</text>
+<rect x="90" y="92" width="300" height="36" fill="#77736f" stroke="#000" stroke-width="2" rx="0"/><text x="240.0" y="115.0" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">프로필: Medium</text>
+<rect x="84" y="86" width="312" height="48" fill="none" stroke="#e5263a" stroke-width="4" rx="6"/>
+<circle cx="416" cy="110" r="15" fill="#e5263a" stroke="#fff" stroke-width="3"/><text x="416" y="116" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">2</text>
+<text x="240" y="160" font-size="13" fill="#d8cdc2" font-weight="400" text-anchor="middle">Medium이 나올 때까지 여러 번 눌러요</text>
+<rect x="60" y="190" width="176" height="30" fill="#77736f" stroke="#000" stroke-width="2" rx="0"/><text x="148.0" y="210.0" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">셰이더 팩 폴더 열기</text><rect x="244" y="190" width="176" height="30" fill="#77736f" stroke="#000" stroke-width="2" rx="0"/><text x="332.0" y="210.0" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">셰이더 팩 설정...</text><rect x="60" y="230" width="88" height="30" fill="#77736f" stroke="#000" stroke-width="2" rx="0"/><text x="104.0" y="250.0" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">취소</text><rect x="196" y="230" width="100" height="30" fill="#77736f" stroke="#000" stroke-width="2" rx="0"/><text x="246.0" y="250.0" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">적용</text><rect x="324" y="230" width="96" height="30" fill="#77736f" stroke="#000" stroke-width="2" rx="0"/><text x="372.0" y="250.0" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">완료</text>
+<rect x="238" y="184" width="188" height="42" fill="none" stroke="#e5263a" stroke-width="4" rx="6"/>
+<circle cx="446" cy="205" r="15" fill="#e5263a" stroke="#fff" stroke-width="3"/><text x="446" y="211" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">1</text>
+<rect x="190" y="224" width="112" height="42" fill="none" stroke="#e5263a" stroke-width="4" rx="6"/>
+<circle cx="171" cy="245" r="15" fill="#e5263a" stroke="#fff" stroke-width="3"/><text x="171" y="251" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">3</text>
+</svg>

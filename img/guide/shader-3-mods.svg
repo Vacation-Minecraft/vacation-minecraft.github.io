@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" font-family="Malgun Gothic,Apple SD Gothic Neo,Noto Sans KR,sans-serif">
+<rect x="0" y="0" width="480" height="270" fill="#dfe5ec" stroke="none" stroke-width="1" rx="0"/>
+<rect x="10" y="24" width="206" height="190" fill="#fff" stroke="#8d99a6" stroke-width="2" rx="8"/><rect x="11" y="25" width="204" height="30" fill="#e9eef4" stroke="none" stroke-width="1" rx="8"/><text x="24" y="46" font-size="14" fill="#222" font-weight="700" text-anchor="start">다운로드</text><text x="198" y="46" font-size="18" fill="#555" font-weight="400" text-anchor="middle">×</text>
+<rect x="264" y="24" width="206" height="190" fill="#fff" stroke="#8d99a6" stroke-width="2" rx="8"/><rect x="265" y="25" width="204" height="30" fill="#e9eef4" stroke="none" stroke-width="1" rx="8"/><text x="278" y="46" font-size="14" fill="#222" font-weight="700" text-anchor="start">mods</text><text x="452" y="46" font-size="18" fill="#555" font-weight="400" text-anchor="middle">×</text>
+<rect x="34" y="72" width="38" height="46" fill="#2f6b4f" stroke="none" stroke-width="1" rx="4"/><text x="53" y="101" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">JAR</text>
+<text x="82" y="99" font-size="14" fill="#222" font-weight="700" text-anchor="start">sodium-….jar</text>
+<rect x="34" y="134" width="38" height="46" fill="#5b4a9c" stroke="none" stroke-width="1" rx="4"/><text x="53" y="163" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">JAR</text>
+<text x="82" y="161" font-size="14" fill="#222" font-weight="700" text-anchor="start">iris-….jar</text>
+<rect x="26" y="64" width="176" height="124" fill="none" stroke="#e5263a" stroke-width="4" rx="6"/>
+<circle cx="200" cy="62" r="15" fill="#e5263a" stroke="#fff" stroke-width="3"/><text x="200" y="68" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">1</text>
+<rect x="284" y="76" width="34" height="40" fill="#8a8f96" stroke="none" stroke-width="1" rx="4"/>
+<text x="328" y="101" font-size="13" fill="#777" font-weight="400" text-anchor="start">voicechat-….jar</text>
+<rect x="282" y="130" width="172" height="62" fill="#fdeef0" stroke="#e5263a" stroke-width="3" stroke-dasharray="8 6" rx="6"/>
+<text x="368" y="166" font-size="15" fill="#a12a37" font-weight="700" text-anchor="middle">여기에 놓기</text>
+<path d="M190 152C216 178 240 180 264 166" fill="none" stroke="#e5263a" stroke-width="5" stroke-linecap="round"/><path d="M280 158l-20-1 9 18z" fill="#e5263a"/>
+<circle cx="444" cy="122" r="15" fill="#e5263a" stroke="#fff" stroke-width="3"/><text x="444" y="128" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">2</text>
+<text x="240" y="244" font-size="14" fill="#444" font-weight="400" text-anchor="middle">마우스로 누른 채 끌어다 놓아요 (BSL은 아직 아니에요)</text>
+</svg>

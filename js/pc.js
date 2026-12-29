@@ -4,8 +4,18 @@
 //       https://www.minecraft.net/en-us/article/minecraft-java-edition-system-requirements
 import { CONFIG } from './config.js';
 
-const mod = s => `https://modrinth.com/mod/${s}/versions?g=${CONFIG.gameVersion}&l=fabric`;
-const BSL = `https://modrinth.com/shader/bsl-shaders/versions?g=${CONFIG.gameVersion}`;
+// 쉐이더에 필요한 파일 3개. page는 받을 파일을 못 찾았을 때 대신 여는 페이지입니다.
+const FILES = [['Sodium', 'mod', 'sodium', 'fabric'], ['Iris', 'mod', 'iris', 'fabric'], ['BSL 쉐이더', 'shader', 'bsl-shaders', 'iris']]
+  .map(([name, type, slug, loader]) => ({ name, slug, loader, page: `https://modrinth.com/${type}/${slug}/versions?g=${CONFIG.gameVersion}&l=${loader}` }));
+
+// 서버 버전에 맞는 최신 정식 파일을 Modrinth에서 찾습니다. 파일 이름만 물어보고 사양은 보내지 않습니다.
+const found = {};
+const latest = ({ slug, loader }) => found[slug] ??= fetch(`https://api.modrinth.com/v2/project/${slug}/version?${new URLSearchParams({ game_versions: `["${CONFIG.gameVersion}"]`, loaders: `["${loader}"]` })}`)
+  .then(r => r.json()).then(list => {
+    const files = list.find(v => v.version_type === 'release').files, f = files.find(x => x.primary) ?? files[0];
+    if (!f.url.startsWith('https://cdn.modrinth.com/')) throw new Error('모르는 주소');
+    return f;
+  }).catch(() => { delete found[slug]; return null; });
 
 /* ---------- 그래픽카드 이름 → 0 마크 어려움, 1 마크만, 2 BSL 중간, 3 BSL 높음, null 모름 ---------- */
 export function gpuTier(name) {
@@ -66,19 +76,56 @@ export function judge({ raw, ram, cores, pixels }, picked = null) {
 /* ---------- 화면 ---------- */
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const b = t => el('b', { textContent: t });
-const link = (text, href) => el('a', { href, target: '_blank', rel: 'noopener', textContent: text });
 const table = rows => el('dl', {}, ...rows.map(([k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: v }))));
 const verdict = (name, ok, text) => el('p', { className: `verdict ${ok ? 'yes' : 'no'}` }, el('span', { className: 'mark', ariaHidden: 'true', textContent: ok ? 'O' : 'X' }), el('span', {}, b(name), ` ${text}`));
 
+const shot = (name, alt) => el('img', { src: `img/guide/${name}.svg`, width: 480, height: 270, loading: 'lazy', alt });
+
+function downloads() {
+  const help = el('p', { className: 'fine', hidden: true, textContent: '버튼을 누르면 파일 목록 페이지가 열려요. 맨 위에 있는 파일의 내려받기 버튼을 눌러 주세요.' });
+  return [el('div', { className: 'files' }, ...FILES.map(f => {
+    const name = el('span', { className: 'fine' }), a = el('a', { className: 'stone', href: f.page, target: '_blank', rel: 'noopener', textContent: `${f.name} 받기` });
+    latest(f).then(file => {
+      if (!file) { help.hidden = false; return; }
+      a.href = file.url; a.removeAttribute('target'); name.textContent = file.filename;
+    });
+    return el('div', {}, a, name);
+  })), help];
+}
+
+function copyBox(text) {
+  const code = el('code', { textContent: text }), k = el('button', { type: 'button', className: 'stone small', textContent: '주소 복사', onclick: async () => {
+    try { await navigator.clipboard.writeText(text); k.textContent = '복사했어요'; }
+    catch { getSelection().selectAllChildren(code); k.textContent = 'Ctrl+C를 눌러 주세요'; }
+    setTimeout(() => { k.textContent = '주소 복사'; }, 3000);
+  } });
+  return el('div', { className: 'copy' }, code, k);
+}
+
 function install(profile, mac) {
-  return el('ol', {},
-    mac ? el('li', {}, '아래 설명서를 보고 Fabric을 먼저 설치하고, 게임은 꺼 주세요.') : el('li', {}, '먼저 위의 ', b('음성채팅 설치기'), '로 설치하고, 게임은 꺼 주세요.'),
-    el('li', {}, link('Sodium', mod('sodium')), '과 ', link('Iris', mod('iris')), `를 눌러 맨 위에 있는 ${CONFIG.gameVersion}용 파일을 하나씩 내려받아요. 쉐이더를 켜는 데 필요한 모드예요.`),
-    mac ? el('li', {}, '받은 파일을 마인크래프트의 ', b('mods'), ' 폴더에 넣어요.')
-      : el('li', {}, '키보드에서 ', b('Windows 키 + R'), '을 누르고 ', el('code', { textContent: '%appdata%\\.vacation-minecraft\\mods' }), '를 붙여 넣어 폴더를 연 다음, 받은 파일을 그 안에 넣어요.'),
-    el('li', {}, link('BSL Shaders', BSL), '를 내려받아요. 압축은 풀지 않아요.'),
-    el('li', {}, '게임에서 ', b('설정 → 비디오 설정 → 셰이더 팩 설정'), '을 열고, 받은 BSL 파일을 그 창에 끌어다 놓은 뒤 골라서 ', b('적용'), '을 눌러요.'),
-    el('li', {}, '같은 창의 셰이더 팩 설정에서 프로필을 ', b(profile), '로 맞춰요. 끊기면 한 단계씩 낮춰 보세요.'));
+  const li = (...kids) => el('li', {}, ...kids), key = t => el('kbd', { textContent: t });
+  return [el('ol', {},
+    mac ? li('아래 설명서를 보고 ', b('Fabric'), '을 먼저 설치해요. 게임이 켜져 있으면 꺼 주세요.')
+      : li('위에 있는 ', b('음성채팅 설치기'), '를 먼저 실행해요. 이미 했다면 넘어가요. 게임이 켜져 있으면 꺼 주세요.'),
+    li('버튼 3개를 하나씩 눌러 파일을 모두 받아요. 브라우저가 물어보면 ', b('유지'), '나 ', b('저장'), '을 눌러요.', ...downloads(),
+      shot('shader-1-files', '다운로드 폴더에 sodium, iris로 시작하는 JAR 파일과 BSL로 시작하는 ZIP 파일이 있는 예시')),
+    mac ? li('Finder에서 ', key('Shift'), ' + ', key('Command'), ' + ', key('G'), '를 누르고, 아래 주소를 붙여 넣어 폴더를 열어요. ', b('mods'), ' 폴더가 없으면 새로 만들어요.', copyBox('~/Library/Application Support/minecraft'))
+      : li('모드 폴더를 열어요. ', b('주소 복사'), '를 누르고, 키보드에서 ', key('Windows'), ' + ', key('R'), '을 함께 눌러요. 작은 창이 뜨면 ', key('Ctrl'), ' + ', key('V'), '로 붙여 넣고 ', b('확인'), '을 눌러요.', copyBox('%appdata%\\.vacation-minecraft\\mods'),
+        shot('shader-2-run', 'Windows 키와 R을 함께 눌러 실행 창을 열고, 주소를 붙여 넣은 다음 확인을 누르는 예시')),
+    li('다운로드 폴더에서 ', b('sodium'), '과 ', b('iris'), ` 파일 2개를 ${mac ? 'mods' : '방금 연'} 폴더로 끌어다 놓아요.`,
+      shot('shader-3-mods', '다운로드 폴더의 sodium과 iris 파일을 mods 폴더로 끌어다 놓는 예시')),
+    mac ? li('마인크래프트 런처에서 ', b(`fabric-loader-${CONFIG.gameVersion}`), '을 골라 ', b('플레이'), '를 눌러요.')
+      : li('마인크래프트 런처에서 ', b('Vacation Minecraft (음성채팅)'), '을 골라 ', b('플레이'), '를 눌러요.',
+        shot('4-launcher', '런처 아래쪽 목록을 열어 Vacation Minecraft (음성채팅)을 고르고 플레이를 누르는 예시')),
+    li('서버나 내 월드에 들어가서 ', key('I'), ' 키를 눌러요. ', b('셰이더 팩 폴더 열기'), '를 누르고, 열린 폴더에 ', b('BSL'), ' 파일을 넣어요. 압축은 풀지 않아요.',
+      shot('shader-4-folder', '게임에서 I 키를 누르고 셰이더 팩 폴더 열기를 누른 다음, 열린 폴더에 BSL 파일을 넣는 예시'),
+      el('p', { className: 'fine', textContent: '창이 안 열리면 한/영 키를 한 번 누르고 다시 해 보세요.' })),
+    li('게임으로 돌아와 목록에서 ', b('BSL'), '을 누르고 ', b('적용'), ', ', b('완료'), '를 차례로 눌러요. 화면의 빛과 그림자가 바뀌면 끝이에요!',
+      shot('shader-5-apply', '셰이더 팩 목록에서 BSL을 고르고 적용과 완료를 차례로 누르는 예시')),
+    ...(profile === 'High' ? [] : [li('이 컴퓨터에 맞게 조금 가볍게 바꿔요. 다시 ', key('I'), ' 키를 누르고 ', b('셰이더 팩 설정...'), '으로 들어가 ', b('프로필'), '을 ', b(profile), '으로 바꾼 뒤 ', b('적용'), '을 눌러요.',
+      shot('shader-6-profile', '셰이더 팩 설정을 누르고 프로필을 Medium으로 바꾼 다음 적용을 누르는 예시'))])),
+  el('p', {}, '게임 중에 ', key('K'), ' 키를 누르면 쉐이더를 끄고 켤 수 있어요. ', profile === 'High' ? '끊기면 I 키 → 셰이더 팩 설정... → 프로필을 Medium으로 낮춰 보세요.' : '그래도 끊기면 프로필을 Low로 낮춰 보세요.'),
+  el('p', { className: 'fine', textContent: '그림은 이해를 돕는 예시라서 실제 화면과 조금 다를 수 있어요. 빨간 번호 순서대로 하면 돼요.' })];
 }
 
 function result(r, mac) {
@@ -92,7 +139,7 @@ function result(r, mac) {
     el('p', { textContent: '쉐이더 없이 하는 걸 추천해요. 끊기면 비디오 설정에서 렌더 거리를 8 정도로 낮춰 보세요.' })];
   const profile = r.tier === 3 ? 'High' : 'Medium';
   return [play, verdict('BSL 쉐이더', true, '이 컴퓨터에서 쓸 수 있어요.'),
-    table([['BSL 프로필', profile], ['렌더 거리', r.tier === 3 ? '12~16' : '10~12']]), el('h4', { textContent: 'BSL 쉐이더 설치하는 방법' }), install(profile, mac)];
+    table([['BSL 프로필', profile], ['렌더 거리', r.tier === 3 ? '12~16' : '10~12']]), el('h4', { textContent: 'BSL 쉐이더 설치하는 방법' }), ...install(profile, mac)];
 }
 
 export function checkPc(box) {

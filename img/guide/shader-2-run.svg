@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" font-family="Malgun Gothic,Apple SD Gothic Neo,Noto Sans KR,sans-serif">
+<rect x="0" y="0" width="480" height="270" fill="#dfe5ec" stroke="none" stroke-width="1" rx="0"/>
+<rect x="40" y="28" width="110" height="44" fill="#fff" stroke="#5d6873" stroke-width="2" rx="7"/><text x="95.0" y="56" font-size="15" fill="#222" font-weight="700" text-anchor="middle">Windows</text>
+<text x="166" y="57" font-size="22" fill="#222" font-weight="700" text-anchor="middle">+</text>
+<rect x="182" y="28" width="50" height="44" fill="#fff" stroke="#5d6873" stroke-width="2" rx="7"/><text x="207.0" y="56" font-size="15" fill="#222" font-weight="700" text-anchor="middle">R</text>
+<rect x="34" y="22" width="204" height="56" fill="none" stroke="#e5263a" stroke-width="4" rx="6"/>
+<circle cx="262" cy="50" r="15" fill="#e5263a" stroke="#fff" stroke-width="3"/><text x="262" y="56" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">1</text>
+<text x="290" y="56" font-size="14" fill="#444" font-weight="400" text-anchor="start">함께 누르기</text>
+<rect x="40" y="98" width="400" height="156" fill="#fff" stroke="#8d99a6" stroke-width="2" rx="8"/><rect x="41" y="99" width="398" height="30" fill="#e9eef4" stroke="none" stroke-width="1" rx="8"/><text x="54" y="120" font-size="14" fill="#222" font-weight="700" text-anchor="start">실행</text><text x="422" y="120" font-size="18" fill="#555" font-weight="400" text-anchor="middle">×</text>
+<text x="58" y="164" font-size="14" fill="#222" font-weight="400" text-anchor="start">열기(O):</text>
+<rect x="122" y="144" width="300" height="30" fill="#fff" stroke="#5d6873" stroke-width="2" rx="3"/>
+<text x="132" y="164" font-size="14" fill="#222" font-weight="400" text-anchor="start">%appdata%\.vacation-minecraft\mods</text>
+<rect x="117" y="139" width="310" height="40" fill="none" stroke="#e5263a" stroke-width="4" rx="6"/>
+<circle cx="100" cy="190" r="15" fill="#e5263a" stroke="#fff" stroke-width="3"/><text x="100" y="196" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">2</text>
+<text x="122" y="198" font-size="14" fill="#444" font-weight="400" text-anchor="start">Ctrl + V 로 붙여넣기</text>
+<rect x="310" y="206" width="112" height="34" fill="#e9eef4" stroke="#5d6873" stroke-width="2" rx="4"/>
+<text x="366" y="228" font-size="14" fill="#222" font-weight="700" text-anchor="middle">확인</text>
+<rect x="304" y="200" width="124" height="46" fill="none" stroke="#e5263a" stroke-width="4" rx="6"/>
+<circle cx="284" cy="223" r="15" fill="#e5263a" stroke="#fff" stroke-width="3"/><text x="284" y="229" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">3</text>
+</svg>
