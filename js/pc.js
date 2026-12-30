@@ -2,7 +2,7 @@
 // 읽은 값은 이 화면에만 보여 주고 어디에도 저장하거나 보내지 않습니다.
 // 기준: Mojang 공식 최소 사양(2026-07-21) = 메모리 8GB(내장 그래픽은 12GB), 4코어, Vulkan 1.3 그래픽카드
 //       https://www.minecraft.net/en-us/article/minecraft-java-edition-system-requirements
-import { CONFIG } from './config.js?v=11';
+import { CONFIG } from './config.js?v=12';
 
 // 쉐이더에 필요한 파일 3개. page는 받을 파일을 못 찾았을 때 대신 여는 페이지입니다.
 const FILES = [['Sodium', 'mod', 'sodium', 'fabric'], ['Iris', 'mod', 'iris', 'fabric'], ['BSL 쉐이더', 'shader', 'bsl-shaders', 'iris']]

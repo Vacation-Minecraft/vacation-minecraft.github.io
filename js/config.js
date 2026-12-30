@@ -13,5 +13,5 @@ export const CONFIG = {
 
   // 설치기 파일
   installer: 'downloads/VacationMinecraftVoiceSetup.exe',
-  installerSize: '7.2MB',
+  installerSize: '7.3MB',
 };

@@ -123,7 +123,7 @@ func TestInstallTwiceThenRemove(t *testing.T) {
 	if !strings.Contains(string(v), `"id": "`+versionID+`"`) || !strings.Contains(string(v), `"-DFabricMcEmu= net.minecraft.client.main.Main "`) {
 		t.Fatalf("version: %s", v)
 	}
-	if o, _ := os.ReadFile(filepath.Join(game, "options.txt")); string(o) != "lang:en_us\n" {
+	if o, _ := os.ReadFile(filepath.Join(game, "options.txt")); !strings.HasPrefix(string(o), "lang:ko_kr\n") {
 		t.Fatalf("options: %q", o)
 	}
 	os.MkdirAll(filepath.Join(game, "screenshots"), 0o755)

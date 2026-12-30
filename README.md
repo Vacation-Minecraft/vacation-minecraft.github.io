@@ -37,6 +37,8 @@
 2. Modrinth에서 Simple Voice Chat을 받아 SHA-512로 확인한 뒤 `%APPDATA%\.vacation-minecraft\mods`에 넣습니다.
 3. 런처에 `Vacation Minecraft (음성채팅)` 프로필을 추가합니다. 런처 설정은 처음 한 번 `.vacation-backup`으로 복사해 둡니다.
 
+음성채팅 모드의 한국어 번역에 빠진 문장은 `installer/ko_kr.json`에 있고, 작은 리소스팩으로 넣어 켜 둡니다. 게임 언어가 영어면 처음 한 번만 이 프로필의 언어를 한국어로 바꿉니다.
+
 BSL 쉐이더를 골랐다면 Modrinth에서 Iris, Sodium, BSL Shaders도 받아 넣고, 사양에 맞는 품질(HIGH 또는 MEDIUM)로 켜 둡니다. BSL은 재배포가 허락되지 않아 저장소나 exe에 넣지 않고, 설치할 때마다 원래 배포처에서 받습니다. 쉐이더를 받지 못해도 음성채팅 설치는 끝까지 합니다.
 
 기존 월드, 설정, 다른 프로필은 바꾸지 않습니다. 관리자 권한도 쓰지 않습니다.

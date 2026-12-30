@@ -27,7 +27,7 @@ const (
 	versionName = "vacation-minecraft-voice-"
 	folderName  = ".vacation-minecraft" // %APPDATA% 아래의 전용 게임 폴더
 	voiceMod    = "simple-voice-chat"
-	userAgent   = "Vacation-Minecraft/voice-installer/1.2 (https://vacation-minecraft.github.io)"
+	userAgent   = "Vacation-Minecraft/voice-installer/1.3 (https://vacation-minecraft.github.io)"
 )
 
 // 테스트에서만 바꿔 쓰는 주소
@@ -148,6 +148,9 @@ func install(appData, shader string, report step) (shaderErr, err error) {
 	if err := seedOptions(mc, game); err != nil {
 		return nil, err
 	}
+	if err := writeKorean(game); err != nil {
+		return nil, err
+	}
 	vdir := filepath.Join(mc, "versions", versionID)
 	if err := os.MkdirAll(vdir, 0o755); err != nil {
 		return nil, err
@@ -207,13 +210,14 @@ func remove(appData string, report step) error {
 	if err := dropVersions(mc, ""); err != nil {
 		return err
 	}
-	for _, p := range []string{filepath.Join(game, "mods"), filepath.Join(game, ".fabric"), filepath.Join(game, "config", "voicechat")} {
+	for _, p := range []string{filepath.Join(game, "mods"), filepath.Join(game, ".fabric"), filepath.Join(game, "config", "voicechat"), filepath.Join(game, "resourcepacks", koreanPack)} {
 		if err := os.RemoveAll(p); err != nil {
 			return err
 		}
 	}
 	// 스크린샷 같은 개인 파일은 남깁니다. 폴더가 비었을 때만 지워집니다.
 	os.Remove(filepath.Join(game, "config"))
+	os.Remove(filepath.Join(game, "resourcepacks"))
 	os.Remove(game)
 	report(100, "지웠어요")
 	return nil
