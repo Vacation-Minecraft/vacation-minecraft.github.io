@@ -40,14 +40,14 @@ func fake(t *testing.T, badHash bool) {
 	if badHash {
 		h = strings.Repeat("0", 128)
 	}
-	mux.HandleFunc("/v2/versions/loader/26.3", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/v2/versions/loader/26.4.1", func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprint(w, `[{"loader":{"version":"9.9-beta","stable":false}},{"loader":{"version":"0.20.1","stable":true}}]`)
 	})
-	mux.HandleFunc("/v2/versions/loader/26.3/0.20.1/profile/json", func(w http.ResponseWriter, r *http.Request) {
-		fmt.Fprint(w, `{"id":"fabric-loader-0.20.1-26.3","inheritsFrom":"26.3","mainClass":"net.fabricmc.loader.impl.launch.knot.KnotClient","arguments":{"jvm":["-DFabricMcEmu= net.minecraft.client.main.Main "]},"libraries":[]}`)
+	mux.HandleFunc("/v2/versions/loader/26.4.1/0.20.1/profile/json", func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, `{"id":"fabric-loader-0.20.1-26.4.1","inheritsFrom":"26.4.1","mainClass":"net.fabricmc.loader.impl.launch.knot.KnotClient","arguments":{"jvm":["-DFabricMcEmu= net.minecraft.client.main.Main "]},"libraries":[]}`)
 	})
 	mux.HandleFunc("/v2/project/simple-voice-chat/version", func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Query().Get("game_versions") != `["26.3"]` || r.URL.Query().Get("loaders") != `["fabric"]` || r.UserAgent() != userAgent {
+		if r.URL.Query().Get("game_versions") != `["26.4.1"]` || r.URL.Query().Get("loaders") != `["fabric"]` || r.UserAgent() != userAgent {
 			w.WriteHeader(400)
 			return
 		}
@@ -72,9 +72,9 @@ func fake(t *testing.T, badHash bool) {
 		})
 	}
 	// Iris가 0.9.3을 지정하면 최신인 0.9.4가 있어도 0.9.3을 받아야 함
-	reply("/v2/project/iris/version", "fabric", "["+one("iris-fabric-1.12.3+mc26.3.jar", []byte("iris"), `,"dependencies":[{"project_id":"AANobbMI","version_id":"tFcTKXDx","dependency_type":"required"}]`)+"]")
-	reply("/v2/version/tFcTKXDx", "", one("sodium-fabric-0.9.3+mc26.3.jar", []byte("sodium"), ""))
-	reply("/v2/project/sodium/version", "fabric", "["+one("sodium-fabric-0.9.4+mc26.3.jar", []byte("sodium4"), "")+"]")
+	reply("/v2/project/iris/version", "fabric", "["+one("iris-fabric-1.12.3+mc26.4.1.jar", []byte("iris"), `,"dependencies":[{"project_id":"AANobbMI","version_id":"tFcTKXDx","dependency_type":"required"}]`)+"]")
+	reply("/v2/version/tFcTKXDx", "", one("sodium-fabric-0.9.3+mc26.4.1.jar", []byte("sodium"), ""))
+	reply("/v2/project/sodium/version", "fabric", "["+one("sodium-fabric-0.9.4+mc26.4.1.jar", []byte("sodium4"), "")+"]")
 	reply("/v2/project/bsl-shaders/version", "iris", "["+one("BSL_v10.1.8.zip", bslZip(), "")+"]")
 	mux.HandleFunc("/jar", func(w http.ResponseWriter, r *http.Request) { w.Write(jar) })
 	fabricMeta, modrinthAPI, modrinthCDN = srv.URL, srv.URL, srv.URL+"/"
@@ -185,13 +185,13 @@ func TestShaders(t *testing.T) {
 	app, _ := setup(t)
 	game := filepath.Join(app, folderName)
 	os.MkdirAll(filepath.Join(game, "mods"), 0o755)
-	for _, n := range []string{"sodium-fabric-0.9.4+mc26.3.jar", "iris-fabric-1.11.7+mc26.3.jar", "other.jar"} { // 직접 넣어 둔 옛 파일과 다른 모드
+	for _, n := range []string{"sodium-fabric-0.9.4+mc26.4.1.jar", "iris-fabric-1.11.7+mc26.4.1.jar", "other.jar"} { // 직접 넣어 둔 옛 파일과 다른 모드
 		os.WriteFile(filepath.Join(game, "mods", n), nil, 0o644)
 	}
 	if warn, err := install(app, "HIGH", quiet); warn != nil || err != nil {
 		t.Fatal(warn, err)
 	}
-	if n := names(filepath.Join(game, "mods")); n != "iris-fabric-1.12.3+mc26.3.jar other.jar sodium-fabric-0.9.3+mc26.3.jar voicechat-fabric-new.jar" {
+	if n := names(filepath.Join(game, "mods")); n != "iris-fabric-1.12.3+mc26.4.1.jar other.jar sodium-fabric-0.9.3+mc26.4.1.jar voicechat-fabric-new.jar" {
 		t.Fatal(n)
 	}
 	if s := read(t, game, "shaderpacks", "BSL_v10.1.8.zip.txt"); s != "AO=true\nFXAA=true\nLIGHT_SHAFT=2\nSHADOW=true\nshadowMapResolution=3072\n" {
@@ -290,5 +290,46 @@ func TestJudge(t *testing.T) {
 		if v := judge(c.s); v.tier != c.tier || v.gpu != c.gpu {
 			t.Errorf("%+v → %+v", c.s, v)
 		}
+	}
+}
+
+// 26.3용으로 설치한 사람이 다시 설치하는 경우
+func TestUpgradeFrom263(t *testing.T) {
+	fake(t, false)
+	app, mc := setup(t)
+	game := filepath.Join(app, folderName)
+	os.MkdirAll(filepath.Join(game, "mods"), 0o755)
+	os.MkdirAll(filepath.Join(mc, "versions", versionName+"26.3"), 0o755)
+	os.MkdirAll(filepath.Join(mc, "versions", "26.3"), 0o755)
+	for _, n := range []string{"sodium-fabric-0.9.3+mc26.3.jar", "iris-fabric-1.12.3+mc26.3.jar", "voicechat-fabric-2.6.20+26.3.jar", "other.jar"} {
+		os.WriteFile(filepath.Join(game, "mods", n), nil, 0o644)
+	}
+	if _, err := install(app, "", quiet); err != nil {
+		t.Fatal(err)
+	}
+	if n := names(filepath.Join(game, "mods")); n != "other.jar voicechat-fabric-new.jar" {
+		t.Fatal(n)
+	}
+	if n := names(filepath.Join(mc, "versions")); n != "26.3 "+versionID {
+		t.Fatal(n)
+	}
+	if err := remove(app, quiet); err != nil {
+		t.Fatal(err)
+	}
+	if n := names(filepath.Join(mc, "versions")); n != "26.3" {
+		t.Fatal(n)
+	}
+}
+
+// 실제 배포처에서 받아 보는 시험. REAL_INSTALL에 빈 폴더를 주었을 때만 돕니다.
+func TestReal(t *testing.T) {
+	app := os.Getenv("REAL_INSTALL")
+	if app == "" {
+		t.Skip()
+	}
+	os.MkdirAll(filepath.Join(app, ".minecraft"), 0o755)
+	os.WriteFile(filepath.Join(app, ".minecraft", "launcher_profiles.json"), []byte(launcher), 0o644)
+	if warn, err := install(app, "HIGH", quiet); warn != nil || err != nil {
+		t.Fatal(warn, err)
 	}
 }

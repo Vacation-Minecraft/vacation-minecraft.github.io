@@ -220,6 +220,19 @@ func readProfile(all map[string][]string, name string, out map[string]string, se
 	return true
 }
 
+// dropOldShaderMods는 서버가 26.3이던 때 넣은 쉐이더 모드를 지웁니다. 남아 있으면 새 버전에서 게임이 켜지지 않습니다.
+func dropOldShaderMods(mods string) error {
+	for _, n := range []string{"sodium-fabric-*+mc26.3*.jar", "iris-fabric-*+mc26.3*.jar"} {
+		old, _ := filepath.Glob(filepath.Join(mods, n))
+		for _, p := range old {
+			if err := os.Remove(p); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
 func removeShaders(game string) error {
 	for _, p := range []string{"BSL_*.zip", "BSL_*.zip.txt"} {
 		list, _ := filepath.Glob(filepath.Join(game, "shaderpacks", p))

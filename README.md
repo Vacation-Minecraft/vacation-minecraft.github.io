@@ -33,7 +33,7 @@
 
 먼저 그래픽카드, 메모리, CPU를 읽어 마인크래프트와 BSL 쉐이더를 쓸 수 있는지 알려 줍니다. 읽은 값은 창에만 보이고 어디에도 보내지 않습니다. 판단 기준은 `js/pc.js`와 같아서, 한쪽을 고치면 `installer/specs.go`도 같이 고쳐야 합니다(`installer/testdata/check.mjs`를 돌린 뒤 `go test`).
 
-1. `.minecraft/versions/vacation-minecraft-voice-26.3`에 Fabric 실행 정보를 넣습니다.
+1. `.minecraft/versions/vacation-minecraft-voice-26.4.1`에 Fabric 실행 정보를 넣습니다.
 2. Modrinth에서 Simple Voice Chat을 받아 SHA-512로 확인한 뒤 `%APPDATA%\.vacation-minecraft\mods`에 넣습니다.
 3. 런처에 `Vacation Minecraft (음성채팅)` 프로필을 추가합니다. 런처 설정은 처음 한 번 `.vacation-backup`으로 복사해 둡니다.
 
@@ -41,7 +41,7 @@ BSL 쉐이더를 골랐다면 Modrinth에서 Iris, Sodium, BSL Shaders도 받아
 
 기존 월드, 설정, 다른 프로필은 바꾸지 않습니다. 관리자 권한도 쓰지 않습니다.
 
-서버에도 Simple Voice Chat 플러그인이 있어야 하고 UDP 24454 포트가 열려 있어야 음성이 됩니다.
+서버에도 Simple Voice Chat 모드가 있어야 하고 UDP 24454 포트가 열려 있어야 음성이 됩니다.
 
 다시 만들기(Linux): `installer/build.sh`
 

@@ -20,13 +20,14 @@ import (
 )
 
 const (
-	gameVersion = "26.3"
+	gameVersion = "26.4.1"
 	profileKey  = "vacation-minecraft-voice"
 	profileName = "Vacation Minecraft (음성채팅)"
-	versionID   = "vacation-minecraft-voice-" + gameVersion
+	versionID   = versionName + gameVersion
+	versionName = "vacation-minecraft-voice-"
 	folderName  = ".vacation-minecraft" // %APPDATA% 아래의 전용 게임 폴더
 	voiceMod    = "simple-voice-chat"
-	userAgent   = "Vacation-Minecraft/voice-installer/1.1 (https://vacation-minecraft.github.io)"
+	userAgent   = "Vacation-Minecraft/voice-installer/1.2 (https://vacation-minecraft.github.io)"
 )
 
 // 테스트에서만 바꿔 쓰는 주소
@@ -141,6 +142,8 @@ func install(appData, shader string, report step) (shaderErr, err error) {
 		if err := shaders.write(game); err != nil {
 			return nil, err
 		}
+	} else if err := dropOldShaderMods(mods); err != nil {
+		return nil, err
 	}
 	if err := seedOptions(mc, game); err != nil {
 		return nil, err
@@ -169,8 +172,24 @@ func install(appData, shader string, report step) (shaderErr, err error) {
 			return nil, fmt.Errorf("런처 프로필을 추가하지 못했어요: %w", err)
 		}
 	}
+	if err := dropVersions(mc, versionID); err != nil {
+		return nil, err
+	}
 	report(100, "다 됐어요")
 	return shaderErr, nil
+}
+
+// dropVersions는 이 설치기가 만든 버전 폴더 중 keep만 남기고 지웁니다. 서버 버전이 바뀌면 옛 폴더가 남기 때문입니다.
+func dropVersions(mc, keep string) error {
+	old, _ := filepath.Glob(filepath.Join(mc, "versions", versionName+"*"))
+	for _, p := range old {
+		if filepath.Base(p) != keep {
+			if err := os.RemoveAll(p); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }
 
 func remove(appData string, report step) error {
@@ -185,7 +204,10 @@ func remove(appData string, report step) error {
 	if err := removeShaders(game); err != nil {
 		return err
 	}
-	for _, p := range []string{filepath.Join(mc, "versions", versionID), filepath.Join(game, "mods"), filepath.Join(game, ".fabric"), filepath.Join(game, "config", "voicechat")} {
+	if err := dropVersions(mc, ""); err != nil {
+		return err
+	}
+	for _, p := range []string{filepath.Join(game, "mods"), filepath.Join(game, ".fabric"), filepath.Join(game, "config", "voicechat")} {
 		if err := os.RemoveAll(p); err != nil {
 			return err
 		}
