@@ -9,7 +9,7 @@ import { makeSheep } from './sheep.js';
 import { sound, makeTrail } from './steps.js';
 
 export const text = {
-  hello: '일어나세요, 새해 아침이에요',
+  hello: '일어나세요. 새해 아침이에요!',
   tap: '화면을 누르면 눈을 떠요!',
   speaker: '빨간 양',
   sign: '새해 한옥마을', // 대문 현판
