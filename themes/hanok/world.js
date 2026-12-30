@@ -254,29 +254,27 @@ function makeToys(scene, M, shadows) {
     b.meshes(M, shadows).forEach(m => { m.castShadow = shadows; g.add(m); }); g.position.set(dx, 0, dz); pots.add(g); return g;
   });
   const L = { ...M, glowRed: M.glowRed.clone(), glowBlue: M.glowBlue.clone() }, b = new Bricks(); lantern(b, -.8, 0, -1); // 등이 가운데 오게
+  lamp.position.set(-4.2, 0, -66);
   b.meshes(L, shadows).forEach(m => lamp.add(m));
-  // 번지는 빛과 반짝이는 별가루
-  const halo = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, fog: false, map: texture(17, 17, g => {
-    g.clearRect(0, 0, 17, 17);
-    for (let y = 0; y < 17; y++) for (let x = 0; x < 17; x++) { const a = Math.max(0, 1 - Math.hypot(x - 8, y - 8) / 8.5); g.fillStyle = `rgba(255,${190 + Math.round(a * 60)},${70 + Math.round(a * 130)},${Math.min(1, a * 1.15).toFixed(3)})`; g.fillRect(x, y, 1, 1); }
-  }, false) }));
-  halo.position.set(-.3, 2.28, -.4); lamp.add(halo);
-  const star = new THREE.MeshBasicMaterial({ color: '#ffe27a', fog: false }), dot = new THREE.BoxGeometry(.13, .13, .13);
-  const stars = [[-.62, 2.75], [.58, 2.9], [.75, 2.2], [-.72, 2.05], [.45, 1.62], [-.4, 1.55], [0, 3.15]].map(([x, y]) => { const m = new THREE.Mesh(dot, star); m.position.set(x, y, .4); m.visible = false; lamp.add(m); return m; });
-  const glows = [[L.glowRed, L.glowRed.emissive.clone(), new THREE.Color('#ffb45a')], [L.glowBlue, L.glowBlue.emissive.clone(), new THREE.Color('#9fd0ff')]];
+  // 등 안쪽에서 비치는 빛: 가운데가 밝은 빨강과 파랑을 등 겉면에 한 겹 더 입힘
+  const inner = (rgb, y, h) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(.56, h, .56), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, fog: false, map: texture(9, 7, g => {
+      g.clearRect(0, 0, 9, 7);
+      for (let py = 0; py < 7; py++) for (let px = 0; px < 9; px++) { const c = Math.max(0, 1 - Math.hypot((px - 4) / 4.6, (py - 3) / 3.8)); g.fillStyle = `rgba(${rgb.map(v => Math.round(v + (255 - v) * c * .6)).join()},${(.45 + c * .55).toFixed(3)})`; g.fillRect(px, py, 1, 1); }
+    }, false) }));
+    m.position.y = y; m.visible = false; lamp.add(m); return m;
+  };
+  const glows = [[L.glowRed, inner([255, 48, 40], 2.45, .41)], [L.glowBlue, inner([50, 120, 255], 2.08, .31)]];
   return {
     pots, lamp,
-    // 창이 좁으면 양과 상자에 가리지 않는 안쪽 자리로. 세로로 긴 휴대폰에서는 화면 밖이라 보이지 않음
-    place(aspect) {
-      const [lx, lz, px, pz] = aspect >= .8 && aspect < 1.55 ? [-3.7, -74.3, 4, -73.6] : [-7.7, -72, 6.4, -73.5];
-      lamp.position.set(lx, 0, lz); pots.position.set(px, 0, pz);
-    },
+    // 장독대만 창이 좁으면 안쪽 자리로. 세로로 긴 휴대폰에서는 화면 밖이라 보이지 않음
+    place(aspect) { const [px, pz] = aspect >= .8 && aspect < 1.55 ? [4, -73.6] : [6.4, -73.5]; pots.position.set(px, 0, pz); },
     // k는 1에서 0으로 줄어드는 세기, t는 시간(초)
     shake(k, t) { list.forEach((g, i) => { g.rotation.z = Math.sin(t * (24 + i * 5) + i * 2) * .2 * k; g.rotation.x = Math.cos(t * (19 + i * 4) + i) * .07 * k; g.position.y = Math.abs(Math.sin(t * (17 + i * 3))) * .1 * k; }); },
+    // 빨강과 파랑이 번갈아 밝아졌다 어두워짐
     twinkle(k, t) {
-      const beat = k ? .5 + .5 * Math.sin(t * 13) : 0, on = Math.min(1, k * 3);
-      glows.forEach(([m, calm, hot]) => { m.emissive.copy(calm).lerp(hot, on * beat); m.emissiveIntensity = .75 + on * (beat * .75 - .35); }); halo.material.opacity = on * beat;
-      stars.forEach((m, i) => { m.visible = on > 0 && Math.sin(t * 9 + i * 2.4) > .1; });
+      const on = Math.min(1, k * 4);
+      glows.forEach(([m, light], i) => { const beat = .5 + .5 * Math.sin(t * 8 + i * Math.PI); light.visible = on > 0; light.material.opacity = on * beat; m.emissiveIntensity = .75 - on * (1 - beat) * .6; });
     },
   };
 }

@@ -4,7 +4,7 @@
 //   text  화면에 나오는 말
 //   play  장면을 만들고 { closeChest() } 를 돌려주는 함수. 상자를 열 때 showChest()를 부릅니다.
 import * as T from '../../vendor/three.min.js';
-import { buildWorld, centerX, LAYOUT } from './world.js?v=14'; // world.js를 고치면 이 숫자도 올려 주세요
+import { buildWorld, centerX, LAYOUT } from './world.js?v=15'; // world.js를 고치면 이 숫자도 올려 주세요
 import { makeSheep } from './sheep.js';
 import { sound, makeTrail } from './steps.js';
 
@@ -237,7 +237,7 @@ export async function play({ $, calm, touch, say, showChest, setEyes }) {
 
     lid += (lidGoal - lid) * Math.min(1, dt * 4); chest.setOpen(ease(clamp(lid, 0, 1)));
     if (shaking) { shaking = Math.max(0, shaking - dt / 1.2); toys.shake(shaking, clock); }
-    if (shining) { shining = Math.max(0, shining - dt / 2.6); toys.twinkle(shining, clock); }
+    if (shining) { shining = Math.max(0, shining - dt / 3.2); toys.twinkle(shining, clock); }
 
     /* 빛과 눈 */
     sun.target.position.set(pos.x, 0, pos.z - 12); sun.position.set(pos.x + 22, 30, pos.z - 2);
