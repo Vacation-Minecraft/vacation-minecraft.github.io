@@ -1,5 +1,5 @@
 import { CONFIG } from './config.js';
-import { drawIcon } from './icons.js';
+import { drawIcon } from './icons.js?v=8';
 import { checkPc } from './pc.js?v=7'; // pc.js를 고치면 이 숫자도 올려 주세요
 
 // 공통 틀: 상자, 대화창, 버튼. 배경과 연출은 themes/<이름>/scene.js 에 있습니다.
@@ -20,7 +20,7 @@ const ITEMS = phone ? { 13: ['letter', 'invite'] } : { 10: ['horn', 'voice'], 12
 for (let i = 0; i < 27; i++) {
   const cell = document.createElement('div'), item = ITEMS[i];
   if (item && $(`item-${item[1]}`)) {
-    const c = document.createElement('canvas'); c.width = c.height = 16; drawIcon(c, item[0]);
+    const c = document.createElement('canvas'); drawIcon(c, item[0]);
     cell.className = 'full'; cell.append(c);
     cell.onclick = () => { const a = $(`item-${item[1]}`); a.scrollIntoView({ block: 'center' }); a.classList.add('lit'); setTimeout(() => a.classList.remove('lit'), 900); a.querySelector('.stone').focus(); };
   }

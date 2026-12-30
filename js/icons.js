@@ -7,6 +7,6 @@ const ART = {
   book: ['................', '..kkkkkkkkkkk...', '.kRrrrrrrrrrrk..', '.kRryyyyyyyrrk..', '.kRryrrrrryrrk..', '.kRryryyyryrrk..', '.kRryrrrrryrrk..', '.kRryyyyyyyrrk..', '.kRrrrrrrrrrrk..', '.kRrrrrrrrrrrk..', '.kRrrrrrrrrrrk..', '.kRkkkkkkkkkkk..', '.kRmmmmmmmmmmk..', '.kRkkkkkkkkkkk..', '..kkkkkkkkkkkk..', '................'],
 };
 export function drawIcon(canvas, name) {
-  const g = canvas.getContext('2d');
-  ART[name]?.forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.') { g.fillStyle = PALETTE[c]; g.fillRect(x, y, 1, 1); } }));
+  const S = 8, g = (canvas.width = canvas.height = 16 * S, canvas.getContext('2d')); // 크게 그려 두면 어떤 화면 크기로 줄여도 도트가 고르게 보임
+  ART[name]?.forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.') { g.fillStyle = PALETTE[c]; g.fillRect(x * S, y * S, S, S); } }));
 }
