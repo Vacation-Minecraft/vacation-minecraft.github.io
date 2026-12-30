@@ -1,4 +1,4 @@
-import { CONFIG } from './config.js';
+import { CONFIG } from './config.js?v=9';
 import { drawIcon } from './icons.js?v=8';
 import { checkPc } from './pc.js?v=7'; // pc.js를 고치면 이 숫자도 올려 주세요
 
@@ -39,11 +39,16 @@ $('close').onclick = () => { $('chest').hidden = true; if (world) world.closeChe
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('chest').hidden) $('close').click(); });
 
 /* ---------- 대화 ---------- */
-let action = null, typing = null;
+let action = null, typing = null, aside = 0;
 const TALK = 75, HELLO = 120, REST = { '.': 330, '!': 330, '?': 330, ',': 250 }; // 한 글자가 나오는 간격(1/1000초)과 문장 부호에서 쉬는 시간
+// 버튼 없이 부르면 혼잣말: 잠깐 나왔다가 저절로 사라짐
 function say(text, button, fn) {
-  $('next').textContent = button; $('next').classList.add('wait'); $('talk').hidden = false; $('hint').hidden = true; action = fn;
-  type($('line'), text, TALK, () => !$('talk').hidden, () => { $('next').classList.remove('wait'); $('next').focus({ preventScroll: true }); });
+  clearTimeout(aside);
+  $('next').hidden = !button; $('next').textContent = button || ''; $('next').classList.add('wait'); $('talk').hidden = false; $('hint').hidden = true; action = fn;
+  type($('line'), text, TALK, () => !$('talk').hidden, () => {
+    if (!button) { aside = setTimeout(() => { $('talk').hidden = true; }, 1800); return; }
+    $('next').classList.remove('wait'); $('next').focus({ preventScroll: true });
+  });
 }
 $('next').onclick = () => { const f = action; action = null; $('talk').hidden = true; f?.(); };
 

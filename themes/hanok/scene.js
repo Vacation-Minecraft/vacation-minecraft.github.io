@@ -17,6 +17,9 @@ export const text = {
   arrive: '여기야! 상자 안에 선물을 넣어 뒀어. 열어 봐.',
   again: '또 필요하면 언제든 열어 봐.',
   chest: '새해 상자',
+  hurry: '빨리와!',          // 숨은 대사: 걸어가는 도중에 양을 누르면
+  // 숨은 대사: 상자를 닫은 뒤에 양을 누르면 하나씩 무작위로. 줄을 더하거나 빼도 됩니다.
+  chat: ['내 양털은 안돼!', '내 색동저고리 예쁘지!', '새해 복 많이 받아!', '같이 재밌게 마크하자!'],
 };
 
 const BLINK = [[0, 0], [1.5, 0], [2.2, .3], [2.55, .02], [2.9, .05], [3.5, .52], [3.75, .2], [4.7, 1]];
@@ -107,9 +110,24 @@ export async function play({ $, calm, touch, say, showChest, setEyes }) {
   const FWD = ['w', 'ㅈ', 'arrowup'], BACK = ['s', 'ㄴ', 'arrowdown'];
   addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (FWD.includes(k) || BACK.includes(k)) keys.add(k); });
   addEventListener('keyup', e => keys.delete(e.key.toLowerCase())); addEventListener('blur', () => keys.clear());
-  // 상자를 직접 눌러도 열림
+  // 상자를 직접 눌러도 열림. 양을 누르면 숨은 대사
+  let called = 0, hop = 0, deck = [], lastLine = '';
+  const spot = new T.Vector3();
+  // 몸통과 머리 둘레를 누르면 양을 누른 것. 휴대폰에서도 누르기 쉽게 조금 넉넉히
+  const onSheep = () => ray.ray.distanceToPoint(spot.copy(sheep.root.position).setY(.7)) < .75 || ray.ray.distanceToPoint(sheep.head.localToWorld(spot.set(0, 1.5, 4))) < .42;
+  // 네 마디를 다 들을 때까지 같은 말이 나오지 않고, 연달아 같은 말도 하지 않음
+  function chatLine() {
+    if (!deck.length) { deck = [...text.chat].sort(() => Math.random() - .5); if (deck.length > 1 && deck.at(-1) === lastLine) deck.unshift(deck.pop()); }
+    return lastLine = deck.pop();
+  }
   const ray = new T.Raycaster(), ptr = new T.Vector2();
-  $('world').addEventListener('click', e => { if (mode !== 'arrive') return; ptr.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); ray.setFromCamera(ptr, camera); if (ray.intersectObject(chest.group, true).length) $('next').click(); });
+  $('world').addEventListener('click', e => {
+    if (mode !== 'arrive' && mode !== 'walk') return;
+    ptr.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); ray.setFromCamera(ptr, camera);
+    if (mode === 'walk') { if (onSheep()) { called = 1.9; hop = 1; say(text.hurry); } }
+    else if (ray.intersectObject(chest.group, true).length) $('next').click();
+    else if (opened && onSheep()) { hop = 1; say(chatLine(), '상자 열기', open); }
+  });
 
   /* 걸음: 몇 칸마다 한 발을 디디는지 */
   const STRIDE = 1.85, HOOF = .62;
@@ -155,9 +173,10 @@ export async function play({ $, calm, touch, say, showChest, setEyes }) {
     const round = ease(clamp((s - (END - 2.6)) / 2.4, 0, 1));
     heading = heading * (1 - round) + (Math.PI * 2 + .42) * round;
     // 가끔 잘 따라오나 뒤돌아봄
-    const glance = mode === 'walk' && near < .1 && s > 5 ? ease(clamp((Math.sin(s * .29 - 1.2) - .55) * 5, 0, 1)) : 0;
+    called = Math.max(0, called - dt); hop = Math.max(0, hop - dt * 2);
+    const glance = mode === 'walk' && called ? 1 : mode === 'walk' && near < .1 && s > 5 ? ease(clamp((Math.sin(s * .29 - 1.2) - .55) * 5, 0, 1)) : 0;
     twist += (glance - twist) * Math.min(1, dt * 5); heading += twist * .5;
-    sheep.root.position.set(x, .06, z); sheep.root.rotation.y = heading;
+    sheep.root.position.set(x, .06 + Math.sin(hop * Math.PI) * .3, z); sheep.root.rotation.y = heading;
     sheep.update(clock, dt, mode === 'arrive' || mode === 'open' ? 0 : mode === 'ready' && back < 1 ? 1.4 : speed);
     const yaw = mode === 'wake' ? -face + Math.sin(clock * .8) * .05 : mode === 'ready' ? .2 * back - face + Math.sin(clock * .9) * .1 : glance * 1.6;
     sheep.head.rotation.y += (yaw - sheep.head.rotation.y) * Math.min(1, dt * (mode === 'walk' ? 6 : 9));

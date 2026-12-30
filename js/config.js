@@ -9,7 +9,7 @@ export const CONFIG = {
 
   // 디스코드 초대 링크. 예: 'https://discord.gg/abcd1234'
   // 비워 두면 버튼이 "준비 중"으로 보입니다.
-  discordInvite: '',
+  discordInvite: 'https://discord.gg/5Mu9BDYzZA',
 
   // 설치기 파일
   installer: 'downloads/VacationMinecraftVoiceSetup.exe',
