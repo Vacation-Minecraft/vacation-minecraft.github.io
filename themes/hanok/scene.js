@@ -13,7 +13,8 @@ export const text = {
   tap: '화면을 누르면 눈을 떠요!',
   speaker: '빨간 양',
   sign: '새해 한옥마을', // 대문 현판
-  wake: '일어났구나! 저 끝 마당에 새해 선물 상자가 있어. 나만 따라와.',
+  // 눈을 뜬 뒤 차례로 하는 말. '다음'을 누르면 넘어가고, 마지막 말에서 따라감
+  wake: ['일어났구나! 새해 복 많이 받아!', '저 끝 마당에 새해 선물 상자가 있어!', '나만 따라와!'],
   arrive: '여기야! 상자 안에 선물을 넣어 뒀어. 열어 봐.',
   again: '또 필요하면 언제든 열어 봐.',
   chest: '새해 상자',
@@ -88,6 +89,7 @@ export async function play({ $, calm, touch, say, showChest, setEyes }) {
 
   const label = () => { $('sound').textContent = sound.on ? '소리 켜짐' : '소리 꺼짐'; $('sound').setAttribute('aria-pressed', sound.on); };
   $('sound').onclick = () => { sound.toggle(); label(); }; label();
+  const tell = i => i < text.wake.length - 1 ? say(text.wake[i], '다음', () => tell(i + 1)) : say(text.wake[i], '따라가기', follow);
   function follow() { sound.play(); mode = 'turn'; $('bar').hidden = false; }
   function arrive() {
     mode = 'arrive'; $('hint').hidden = true; $('skip').hidden = true; $('bar').hidden = false; // 소리 버튼은 남겨 둠
@@ -142,7 +144,7 @@ export async function play({ $, calm, touch, say, showChest, setEyes }) {
       const e = eyeAt(clock);
       setEyes(e);
       if (clock > 1.5) document.body.classList.remove('asleep');
-      if (clock > 7.2) { mode = 'ready'; say(text.wake, '따라가기', follow); $('bar').hidden = false; }
+      if (clock > 7.2) { mode = 'ready'; tell(0); $('bar').hidden = false; }
     }
     if (mode !== 'wake') back = Math.min(1, back + dt / 1.1);
     if (mode === 'turn') {
