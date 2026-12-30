@@ -15,6 +15,7 @@
 body{margin:0;height:100dvh;overflow:hidden;background:var(--night);color:var(--ink);font:16px/1.6 Galmuri11,"Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
 h1,h2,h3,p,ol{margin:0}
 #world{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#world,#hint,#bar,#talk{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none} /* 꾹 눌러도 글자가 선택되지 않게 */
 .no3d{background:var(--fallback,none) center 40%/min(70vw,420px) no-repeat,linear-gradient(#7db4dc,#ffd9ae 62%,#f3f7fb 62%)}
 .no3d #world{display:none}
 

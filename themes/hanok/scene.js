@@ -103,7 +103,7 @@ export async function play({ $, calm, touch, say, showChest, setEyes }) {
   const world = { closeChest() { lidGoal = 0; mode = 'arrive'; say(text.again, '상자 열기', open); } };
   $('skip').onclick = jump;
 
-  // 스크롤, 밀기, 방향키로 걸음 조절. 스크롤과 밀기는 위아래 어느 쪽이든 빨라짐
+  // 스크롤, 밀기, 방향키로 걸음 조절. 스크롤과 밀기는 위아래 어느 쪽이든 빨라짐. 꾹 누르기는 아래에
   const push = d => { if (mode === 'walk') boost = clamp(boost + d, -6, 3.5); }; // 아무리 밀어도 거리를 건너뛰지 않게
   addEventListener('wheel', e => push(Math.abs(e.deltaY) * .006), { passive: true });
   let ty = null;
@@ -113,6 +113,16 @@ export async function play({ $, calm, touch, say, showChest, setEyes }) {
   const FWD = ['w', 'ㅈ', 'arrowup'], BACK = ['s', 'ㄴ', 'arrowdown'];
   addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (FWD.includes(k) || BACK.includes(k)) keys.add(k); });
   addEventListener('keyup', e => keys.delete(e.key.toLowerCase())); addEventListener('blur', () => keys.clear());
+  // 양이 아닌 곳을 꾹 누르고 있으면 빨리 걸음 (휴대폰에서 계속 밀기 힘들어서)
+  let holding = null, ground = false;
+  const letGo = e => { if (!e || e.pointerId === holding) holding = null; };
+  $('world').addEventListener('pointerdown', e => {
+    if (holding !== null || e.button || mode !== 'walk' && mode !== 'turn') return;
+    point(e); ground = !onSheep(); if (ground) holding = e.pointerId;
+  });
+  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, letGo);
+  addEventListener('blur', () => letGo()); document.addEventListener('visibilitychange', () => letGo());
+  $('world').addEventListener('contextmenu', e => { if (touch) e.preventDefault(); }); // 길게 눌러도 메뉴가 뜨지 않게
   // 상자를 직접 눌러도 열림. 양을 누르면 숨은 대사
   let called = 0, hop = 0, deck = [], lastLine = '';
   const spot = new T.Vector3();
@@ -128,10 +138,11 @@ export async function play({ $, calm, touch, say, showChest, setEyes }) {
     return lastLine = deck.pop();
   }
   const ray = new T.Raycaster(), ptr = new T.Vector2();
+  const point = e => { ptr.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); ray.setFromCamera(ptr, camera); };
   $('world').addEventListener('click', e => {
     if (mode !== 'arrive' && mode !== 'walk') return;
-    ptr.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); ray.setFromCamera(ptr, camera);
-    if (mode === 'walk') { if (onSheep()) { called = 1.9; hop = 1; say(text.hurry); } }
+    point(e);
+    if (mode === 'walk') { if (!ground && onSheep()) { called = 1.9; hop = 1; say(text.hurry); } }
     else if (ray.intersectObject(chest.group, true).length) $('next').click();
     else if (!opened) return;                                      // 나머지는 상자를 한 번 열었다 닫은 뒤에만
     else if (onSheep()) { hop = 1; say(chatLine(), '상자 열기', open); }
@@ -158,10 +169,10 @@ export async function play({ $, calm, touch, say, showChest, setEyes }) {
     if (mode !== 'wake') back = Math.min(1, back + dt / 1.1);
     if (mode === 'turn') {
       turn = Math.min(1, turn + dt / .9); speed = 1.2;
-      if (turn >= 1) { mode = 'walk'; $('hint').hidden = false; $('hint').textContent = touch ? '화면을 위아래로 밀면 더 빨리 걸어요' : '스크롤하거나 W 키를 누르면 더 빨리 걸어요'; }
+      if (turn >= 1) { mode = 'walk'; $('hint').hidden = false; $('hint').textContent = touch ? '화면을 꾹 누르고 있으면 더 빨리 걸어요' : '스크롤하거나 W 키를 누르면 더 빨리 걸어요'; }
     }
     if (mode === 'walk') {
-      if (FWD.some(k => keys.has(k))) push(dt * 14); if (BACK.some(k => keys.has(k))) push(-dt * 22);
+      if (holding !== null || FWD.some(k => keys.has(k))) push(dt * 14); if (BACK.some(k => keys.has(k))) push(-dt * 22);
       boost *= Math.exp(-dt * 1.5);
       const want = clamp(4 + boost, -3, 7.5) * clamp((END - s) / 5 + .22, .22, 1);
       v += (want - v) * Math.min(1, dt * 3.5); s = clamp(s + v * dt, 0, END); speed = Math.abs(v);
