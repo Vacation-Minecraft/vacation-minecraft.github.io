@@ -100,12 +100,12 @@ export async function play({ $, calm, touch, say, showChest, setEyes }) {
   const world = { closeChest() { lidGoal = 0; mode = 'arrive'; say(text.again, '상자 열기', open); } };
   $('skip').onclick = jump;
 
-  // 스크롤, 밀기, 방향키로 걸음 조절
+  // 스크롤, 밀기, 방향키로 걸음 조절. 스크롤과 밀기는 위아래 어느 쪽이든 빨라짐
   const push = d => { if (mode === 'walk') boost = clamp(boost + d, -6, 3.5); }; // 아무리 밀어도 거리를 건너뛰지 않게
-  addEventListener('wheel', e => push(e.deltaY * .006), { passive: true });
+  addEventListener('wheel', e => push(Math.abs(e.deltaY) * .006), { passive: true });
   let ty = null;
   addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive: true });
-  addEventListener('touchmove', e => { const y = e.touches[0].clientY; if (ty !== null) push((ty - y) * .025); ty = y; }, { passive: true });
+  addEventListener('touchmove', e => { const y = e.touches[0].clientY; if (ty !== null) push(Math.abs(ty - y) * .025); ty = y; }, { passive: true });
   const keys = new Set();
   const FWD = ['w', 'ㅈ', 'arrowup'], BACK = ['s', 'ㄴ', 'arrowdown'];
   addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (FWD.includes(k) || BACK.includes(k)) keys.add(k); });
@@ -147,7 +147,7 @@ export async function play({ $, calm, touch, say, showChest, setEyes }) {
     if (mode !== 'wake') back = Math.min(1, back + dt / 1.1);
     if (mode === 'turn') {
       turn = Math.min(1, turn + dt / .9); speed = 1.2;
-      if (turn >= 1) { mode = 'walk'; $('hint').hidden = false; $('hint').textContent = touch ? '위로 밀면 더 빨리 걸어요' : '스크롤하거나 W 키를 누르면 더 빨리 걸어요'; }
+      if (turn >= 1) { mode = 'walk'; $('hint').hidden = false; $('hint').textContent = touch ? '화면을 위아래로 밀면 더 빨리 걸어요' : '스크롤하거나 W 키를 누르면 더 빨리 걸어요'; }
     }
     if (mode === 'walk') {
       if (FWD.some(k => keys.has(k))) push(dt * 14); if (BACK.some(k => keys.has(k))) push(-dt * 22);
