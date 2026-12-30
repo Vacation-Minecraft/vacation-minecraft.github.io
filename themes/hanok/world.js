@@ -236,14 +236,49 @@ function lantern(B, x, z, side) {
   B.box('gold', lx - .3, 1.85, z - .3, lx + .3, 1.92, z + .3);
   B.box('glowRed', lx - .04, 1.5, z - .04, lx + .04, 1.85, z + .04);
 }
-function jars(B, x, z) {
-  for (const [dx, dz, s] of [[0, 0, 1], [.95, .2, .75], [.3, .95, .62]]) {
-    const w = .42 * s;
-    B.box('onggi', x + dx - w * .8, 0, z + dz - w * .8, x + dx + w * .8, .2 * s, z + dz + w * .8);
-    B.box('onggi', x + dx - w, .2 * s, z + dz - w, x + dx + w, .95 * s, z + dz + w, { fit: true });
-    B.box('onggi', x + dx - w * .75, .95 * s, z + dz - w * .75, x + dx + w * .75, 1.1 * s, z + dz + w * .75);
-    B.box('snow', x + dx - w * .7, 1.1 * s, z + dz - w * .7, x + dx + w * .7, 1.1 * s + .09, z + dz + w * .7);
-  }
+const JARS = [[0, 0, 1], [.95, .2, .75], [.3, .95, .62]];             // 독 세 개의 자리와 크기
+function jar(B, x, z, s) {
+  const w = .42 * s;
+  B.box('onggi', x - w * .8, 0, z - w * .8, x + w * .8, .2 * s, z + w * .8);
+  B.box('onggi', x - w, .2 * s, z - w, x + w, .95 * s, z + w, { fit: true });
+  B.box('onggi', x - w * .75, .95 * s, z - w * .75, x + w * .75, 1.1 * s, z + w * .75);
+  B.box('snow', x - w * .7, 1.1 * s, z - w * .7, x + w * .7, 1.1 * s + .09, z + w * .7);
+}
+function jars(B, x, z) { for (const [dx, dz, s] of JARS) jar(B, x + dx, z + dz, s); }
+
+/* ---------- 마당에서 누르면 움직이는 것: 장독대와 왼쪽 등 ---------- */
+function makeToys(scene, M, shadows) {
+  const pots = new THREE.Group(), lamp = new THREE.Group(); scene.add(pots, lamp);
+  const list = JARS.map(([dx, dz, s]) => {
+    const g = new THREE.Group(), b = new Bricks(); jar(b, 0, 0, s);
+    b.meshes(M, shadows).forEach(m => { m.castShadow = shadows; g.add(m); }); g.position.set(dx, 0, dz); pots.add(g); return g;
+  });
+  const L = { ...M, glowRed: M.glowRed.clone(), glowBlue: M.glowBlue.clone() }, b = new Bricks(); lantern(b, -.8, 0, -1); // 등이 가운데 오게
+  b.meshes(L, shadows).forEach(m => lamp.add(m));
+  // 번지는 빛과 반짝이는 별가루
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, fog: false, map: texture(17, 17, g => {
+    g.clearRect(0, 0, 17, 17);
+    for (let y = 0; y < 17; y++) for (let x = 0; x < 17; x++) { const a = Math.max(0, 1 - Math.hypot(x - 8, y - 8) / 8.5); g.fillStyle = `rgba(255,${190 + Math.round(a * 60)},${70 + Math.round(a * 130)},${Math.min(1, a * 1.15).toFixed(3)})`; g.fillRect(x, y, 1, 1); }
+  }, false) }));
+  halo.position.set(-.3, 2.28, -.4); lamp.add(halo);
+  const star = new THREE.MeshBasicMaterial({ color: '#ffe27a', fog: false }), dot = new THREE.BoxGeometry(.13, .13, .13);
+  const stars = [[-.62, 2.75], [.58, 2.9], [.75, 2.2], [-.72, 2.05], [.45, 1.62], [-.4, 1.55], [0, 3.15]].map(([x, y]) => { const m = new THREE.Mesh(dot, star); m.position.set(x, y, .4); m.visible = false; lamp.add(m); return m; });
+  const glows = [[L.glowRed, L.glowRed.emissive.clone(), new THREE.Color('#ffb45a')], [L.glowBlue, L.glowBlue.emissive.clone(), new THREE.Color('#9fd0ff')]];
+  return {
+    pots, lamp,
+    // 창이 좁으면 양과 상자에 가리지 않는 안쪽 자리로. 세로로 긴 휴대폰에서는 화면 밖이라 보이지 않음
+    place(aspect) {
+      const [lx, lz, px, pz] = aspect >= .8 && aspect < 1.55 ? [-3.7, -74.3, 4, -73.6] : [-7.7, -72, 6.4, -73.5];
+      lamp.position.set(lx, 0, lz); pots.position.set(px, 0, pz);
+    },
+    // k는 1에서 0으로 줄어드는 세기, t는 시간(초)
+    shake(k, t) { list.forEach((g, i) => { g.rotation.z = Math.sin(t * (24 + i * 5) + i * 2) * .2 * k; g.rotation.x = Math.cos(t * (19 + i * 4) + i) * .07 * k; g.position.y = Math.abs(Math.sin(t * (17 + i * 3))) * .1 * k; }); },
+    twinkle(k, t) {
+      const beat = k ? .5 + .5 * Math.sin(t * 13) : 0, on = Math.min(1, k * 3);
+      glows.forEach(([m, calm, hot]) => { m.emissive.copy(calm).lerp(hot, on * beat); m.emissiveIntensity = .75 + on * (beat * .75 - .35); }); halo.material.opacity = on * beat;
+      stars.forEach((m, i) => { m.visible = on > 0 && Math.sin(t * 9 + i * 2.4) > .1; });
+    },
+  };
 }
 
 /* ---------- 글씨 판 ---------- */
@@ -335,7 +370,8 @@ export function buildWorld(scene, { shadows, signText }) {
   // 마당 뒤의 본채
   hanok(B, r, (d, l) => [-7 + l, -76.5 - d], 14, 7, { uAxis: 'x', h: 4.4, fancy: true, layers: 7 });
   wall(B, -11, G, -11, -84, 'z'); wall(B, 11, G, 11, -84, 'z');
-  lantern(B, -5, -66, -1); lantern(B, 5, -66, 1); jars(B, 6.4, -73.5);
+  lantern(B, 5, -66, 1);
+  const toys = makeToys(scene, M, shadows);
   // 상자를 올린 단
   const C = LAYOUT.chest;
   B.box('stone', -2, 0, C - 1.6, 2, .3, C + 1.6, { scale: .5 });
@@ -352,7 +388,7 @@ export function buildWorld(scene, { shadows, signText }) {
   }
 
   sky(scene, r);
-  return { chest: makeChest(scene, T) };
+  return { chest: makeChest(scene, T), toys };
 }
 
 /* ---------- 하늘, 해, 산, 구름 ---------- */

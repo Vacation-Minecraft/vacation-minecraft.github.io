@@ -4,7 +4,7 @@
 //   text  화면에 나오는 말
 //   play  장면을 만들고 { closeChest() } 를 돌려주는 함수. 상자를 열 때 showChest()를 부릅니다.
 import * as T from '../../vendor/three.min.js';
-import { buildWorld, centerX, LAYOUT } from './world.js';
+import { buildWorld, centerX, LAYOUT } from './world.js?v=14'; // world.js를 고치면 이 숫자도 올려 주세요
 import { makeSheep } from './sheep.js';
 import { sound, makeTrail } from './steps.js';
 
@@ -21,6 +21,7 @@ export const text = {
   hurry: '빨리와!',          // 숨은 대사: 걸어가는 도중에 양을 누르면
   // 숨은 대사: 상자를 닫은 뒤에 양을 누르면 하나씩 무작위로. 줄을 더하거나 빼도 됩니다.
   chat: ['내 양털은 안돼!', '내 색동저고리 예쁘지!', '새해 복 많이 받아!', '같이 재밌게 마크하자!'],
+  house: '쉿! 사실 저긴 모르는 사람 집이야!', // 숨은 대사: 상자를 닫은 뒤에 마당 뒤의 집을 누르면
 };
 
 const BLINK = [[0, 0], [1.5, 0], [2.2, .3], [2.55, .02], [2.9, .05], [3.5, .52], [3.75, .2], [4.7, 1]];
@@ -43,7 +44,7 @@ export async function play({ $, calm, touch, say, showChest, setEyes }) {
   sun.castShadow = shadows; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03;
   Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 90 });
 
-  const { chest } = buildWorld(scene, { shadows, signText: text.sign });
+  const { chest, toys } = buildWorld(scene, { shadows, signText: text.sign });
   const sheep = makeSheep(); sheep.root.traverse(o => { if (o.isMesh && !shadows) o.castShadow = false; }); scene.add(sheep.root);
 
   const trail = makeTrail(scene);
@@ -69,7 +70,7 @@ export async function play({ $, calm, touch, say, showChest, setEyes }) {
   }
 
   let redraw = 2;
-  const resize = () => { redraw = 2; const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < .8 ? 70 : w / h < 1.2 ? 62 : 54; camera.updateProjectionMatrix(); };
+  const resize = () => { redraw = 2; const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < .8 ? 70 : w / h < 1.2 ? 62 : 54; camera.updateProjectionMatrix(); toys.place(w / h); };
   addEventListener('resize', resize); resize();
 
   // 브라우저는 한 번 눌러야 소리를 내 주므로, 눈을 감고 기다렸다가 누르면 노래와 함께 눈을 뜸
@@ -117,6 +118,10 @@ export async function play({ $, calm, touch, say, showChest, setEyes }) {
   const spot = new T.Vector3();
   // 몸통과 머리 둘레를 누르면 양을 누른 것. 휴대폰에서도 누르기 쉽게 조금 넉넉히
   const onSheep = () => ray.ray.distanceToPoint(spot.copy(sheep.root.position).setY(.7)) < .75 || ray.ray.distanceToPoint(sheep.head.localToWorld(spot.set(0, 1.5, 4))) < .42;
+  // 장독대, 등, 집
+  let shaking = 0, shining = 0;
+  const touching = (o, x, y, z, r) => ray.ray.distanceToPoint(spot.copy(o.position).add(aimAt.set(x, y, z))) < r, aimAt = new T.Vector3();
+  function onHouse() { const { origin: o, direction: d } = ray.ray, t = (-76 - o.z) / d.z, x = o.x + d.x * t, y = o.y + d.y * t; return t > 0 && Math.abs(x) < 8 && y > 0 && y < 8.6; }
   // 네 마디를 다 들을 때까지 같은 말이 나오지 않고, 연달아 같은 말도 하지 않음
   function chatLine() {
     if (!deck.length) { deck = [...text.chat].sort(() => Math.random() - .5); if (deck.length > 1 && deck.at(-1) === lastLine) deck.unshift(deck.pop()); }
@@ -128,7 +133,11 @@ export async function play({ $, calm, touch, say, showChest, setEyes }) {
     ptr.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); ray.setFromCamera(ptr, camera);
     if (mode === 'walk') { if (onSheep()) { called = 1.9; hop = 1; say(text.hurry); } }
     else if (ray.intersectObject(chest.group, true).length) $('next').click();
-    else if (opened && onSheep()) { hop = 1; say(chatLine(), '상자 열기', open); }
+    else if (!opened) return;                                      // 나머지는 상자를 한 번 열었다 닫은 뒤에만
+    else if (onSheep()) { hop = 1; say(chatLine(), '상자 열기', open); }
+    else if (touching(toys.pots, .45, .5, .45, 1.05)) { shaking = 1; [0, 90, 200, 330, 480].forEach((t, i) => setTimeout(() => sound.step(.2 - i * .03, 620 + i % 2 * 260), t)); }
+    else if (touching(toys.lamp, 0, 2.28, 0, .75)) { shining = 1; }
+    else if (onHouse()) { called = 1.3; say(text.house, '상자 열기', open); }
   });
 
   /* 걸음: 몇 칸마다 한 발을 디디는지 */
@@ -180,7 +189,7 @@ export async function play({ $, calm, touch, say, showChest, setEyes }) {
     twist += (glance - twist) * Math.min(1, dt * 5); heading += twist * .5;
     sheep.root.position.set(x, .06 + Math.sin(hop * Math.PI) * .3, z); sheep.root.rotation.y = heading;
     sheep.update(clock, dt, mode === 'arrive' || mode === 'open' ? 0 : mode === 'ready' && back < 1 ? 1.4 : speed);
-    const yaw = mode === 'wake' ? -face + Math.sin(clock * .8) * .05 : mode === 'ready' ? .2 * back - face + Math.sin(clock * .9) * .1 : glance * 1.6;
+    const yaw = mode === 'wake' ? -face + Math.sin(clock * .8) * .05 : mode === 'ready' ? .2 * back - face + Math.sin(clock * .9) * .1 : mode === 'arrive' && called ? Math.sin(clock * 11) * .4 : glance * 1.6;
     sheep.head.rotation.y += (yaw - sheep.head.rotation.y) * Math.min(1, dt * (mode === 'walk' ? 6 : 9));
     const tilt = mode === 'ready' ? Math.sin(clock * 1.3) * .07 : mode === 'wake' ? Math.sin((clock - 1.5) * 1.5) * .13 : 0; // 갸웃
     sheep.head.rotation.z += (tilt - sheep.head.rotation.z) * Math.min(1, dt * 9);
@@ -227,6 +236,8 @@ export async function play({ $, calm, touch, say, showChest, setEyes }) {
     camera.lookAt(look.x + side * .4, look.y + lift * .35, look.z); camera.rotateZ(-side * .16);
 
     lid += (lidGoal - lid) * Math.min(1, dt * 4); chest.setOpen(ease(clamp(lid, 0, 1)));
+    if (shaking) { shaking = Math.max(0, shaking - dt / 1.2); toys.shake(shaking, clock); }
+    if (shining) { shining = Math.max(0, shining - dt / 2.6); toys.twinkle(shining, clock); }
 
     /* 빛과 눈 */
     sun.target.position.set(pos.x, 0, pos.z - 12); sun.position.set(pos.x + 22, 30, pos.z - 2);
