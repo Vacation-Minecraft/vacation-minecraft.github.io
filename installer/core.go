@@ -1,4 +1,4 @@
-// 설치 과정: Fabric 프로필과 Simple Voice Chat 모드를 별도 폴더에 준비합니다.
+// 설치 과정: Fabric 프로필과 Simple Voice Chat 모드, 고르면 BSL 쉐이더까지 별도 폴더에 준비합니다.
 package main
 
 import (
@@ -26,13 +26,14 @@ const (
 	versionID   = "vacation-minecraft-voice-" + gameVersion
 	folderName  = ".vacation-minecraft" // %APPDATA% 아래의 전용 게임 폴더
 	voiceMod    = "simple-voice-chat"
-	userAgent   = "Vacation-Minecraft/voice-installer/1.0 (https://vacation-minecraft.github.io)"
+	userAgent   = "Vacation-Minecraft/voice-installer/1.1 (https://vacation-minecraft.github.io)"
 )
 
 // 테스트에서만 바꿔 쓰는 주소
 var (
 	fabricMeta  = "https://meta.fabricmc.net"
 	modrinthAPI = "https://api.modrinth.com"
+	modrinthCDN = "https://cdn.modrinth.com/"
 )
 
 //go:embed icon.png
@@ -95,59 +96,61 @@ func launcherFiles(mc string) []string {
 	return out
 }
 
-func install(appData string, report step) error {
+// install의 shader가 비어 있으면 음성채팅만, "HIGH"나 "MEDIUM"이면 그 품질의 BSL 쉐이더도 설치합니다.
+// 쉐이더만 실패하면 음성채팅은 끝까지 설치하고 shaderErr로 알려 줍니다.
+func install(appData, shader string, report step) (shaderErr, err error) {
 	mc, game := filepath.Join(appData, ".minecraft"), filepath.Join(appData, folderName)
 
 	report(5, "마인크래프트를 찾고 있어요")
 	files := launcherFiles(mc)
 	if len(files) == 0 {
-		return userError{"마인크래프트 자바판을 찾지 못했어요.\n공식 런처를 설치해 한 번 실행한 뒤 다시 눌러 주세요."}
+		return nil, userError{"마인크래프트 자바판을 찾지 못했어요.\n공식 런처를 설치해 한 번 실행한 뒤 다시 눌러 주세요."}
 	}
 
 	report(15, "모드를 실행할 Fabric 정보를 받고 있어요")
 	profile, err := fabricProfile()
 	if err != nil {
-		return fmt.Errorf("Fabric 정보를 받지 못했어요: %w", err)
+		return nil, fmt.Errorf("Fabric 정보를 받지 못했어요: %w", err)
 	}
 
-	report(35, "음성채팅 모드를 찾고 있어요")
-	mod, err := findVoiceMod()
+	report(25, "음성채팅 모드를 찾고 있어요")
+	voice, err := latest(voiceMod, "fabric", ".jar")
 	if err != nil {
-		return err
+		return nil, err
 	}
-	report(45, "음성채팅 모드를 내려받고 있어요")
-	jar, err := get(mod.URL)
+	report(35, "음성채팅 모드를 내려받고 있어요")
+	jar, err := fetchFile(voice.File)
 	if err != nil {
-		return fmt.Errorf("음성채팅 모드를 내려받지 못했어요: %w", err)
+		return nil, err
 	}
-	if sum := sha512.Sum512(jar); !strings.EqualFold(hex.EncodeToString(sum[:]), mod.Hashes.SHA512) {
-		return userError{"내려받은 파일이 원본과 달라 설치를 멈췄어요.\n잠시 뒤 다시 눌러 주세요."}
+	var shaders *shaderSet
+	if shader != "" {
+		shaders, shaderErr = fetchShaders(shader, report)
 	}
 
 	// 여기부터 파일을 씁니다. 필요한 것을 모두 받은 뒤라 중간에 끊겨도 반쪽 설치가 남지 않습니다.
 	report(80, "파일을 넣고 있어요")
 	mods := filepath.Join(game, "mods")
 	if err := os.MkdirAll(mods, 0o755); err != nil {
-		return err
+		return nil, err
 	}
-	old, _ := filepath.Glob(filepath.Join(mods, "voicechat-*.jar"))
-	if err := writeFile(filepath.Join(mods, mod.name()), jar); err != nil {
-		return err
+	if err := replaceMod(mods, "voicechat-*.jar", download{voice.File.name(), jar}); err != nil {
+		return nil, err
 	}
-	for _, p := range old {
-		if filepath.Base(p) != mod.name() {
-			os.Remove(p)
+	if shaders != nil {
+		if err := shaders.write(game); err != nil {
+			return nil, err
 		}
 	}
 	if err := seedOptions(mc, game); err != nil {
-		return err
+		return nil, err
 	}
 	vdir := filepath.Join(mc, "versions", versionID)
 	if err := os.MkdirAll(vdir, 0o755); err != nil {
-		return err
+		return nil, err
 	}
 	if err := writeFile(filepath.Join(vdir, versionID+".json"), profile); err != nil {
-		return err
+		return nil, err
 	}
 
 	report(92, "런처에 프로필을 추가하고 있어요")
@@ -163,11 +166,11 @@ func install(appData string, report step) error {
 			p[profileKey] = raw
 			return err
 		}); err != nil {
-			return fmt.Errorf("런처 프로필을 추가하지 못했어요: %w", err)
+			return nil, fmt.Errorf("런처 프로필을 추가하지 못했어요: %w", err)
 		}
 	}
 	report(100, "다 됐어요")
-	return nil
+	return shaderErr, nil
 }
 
 func remove(appData string, report step) error {
@@ -179,6 +182,9 @@ func remove(appData string, report step) error {
 		}
 	}
 	report(60, "모드를 지우고 있어요")
+	if err := removeShaders(game); err != nil {
+		return err
+	}
 	for _, p := range []string{filepath.Join(mc, "versions", versionID), filepath.Join(game, "mods"), filepath.Join(game, ".fabric"), filepath.Join(game, "config", "voicechat")} {
 		if err := os.RemoveAll(p); err != nil {
 			return err
@@ -242,21 +248,48 @@ type modFile struct {
 
 func (m modFile) name() string { return filepath.Base(strings.ReplaceAll(m.Filename, `\`, "/")) }
 
-func findVoiceMod() (modFile, error) {
-	q := url.Values{"game_versions": {`["` + gameVersion + `"]`}, "loaders": {`["fabric"]`}}
-	raw, err := get(modrinthAPI + "/v2/project/" + voiceMod + "/version?" + q.Encode())
+// pick은 여러 파일 중 대표 파일을 고르고 이름과 해시가 정상인지 봅니다.
+func (v *release) pick(ext string) error {
+	if len(v.Files) == 0 {
+		return errors.New("파일이 없음")
+	}
+	v.File = v.Files[0]
+	for _, c := range v.Files {
+		if c.Primary {
+			v.File = c
+		}
+	}
+	if !strings.HasSuffix(v.File.name(), ext) || len(v.File.Hashes.SHA512) != 128 || !strings.HasPrefix(v.File.URL, modrinthCDN) {
+		return errors.New("예상과 다른 파일")
+	}
+	return nil
+}
+
+type release struct {
+	Type         string    `json:"version_type"`
+	Date         time.Time `json:"date_published"`
+	Files        []modFile `json:"files"`
+	Dependencies []struct {
+		Project string `json:"project_id"`
+		Version string `json:"version_id"`
+		Type    string `json:"dependency_type"`
+	} `json:"dependencies"`
+	File modFile `json:"-"`
+}
+
+var titles = map[string]string{voiceMod: "음성채팅 모드", "iris": "쉐이더 모드(Iris)", "sodium": "쉐이더 모드(Sodium)", "bsl-shaders": "BSL 쉐이더"}
+
+// latest는 서버 버전에 맞는 파일 중 정식판을 먼저, 그 안에서 최신을 고릅니다.
+func latest(project, loader, ext string) (release, error) {
+	q := url.Values{"game_versions": {`["` + gameVersion + `"]`}, "loaders": {`["` + loader + `"]`}}
+	raw, err := get(modrinthAPI + "/v2/project/" + project + "/version?" + q.Encode())
 	if err != nil {
-		return modFile{}, fmt.Errorf("음성채팅 모드를 찾지 못했어요: %w", err)
+		return release{}, fmt.Errorf("%s 정보를 받지 못했어요: %w", titles[project], err)
 	}
-	var list []struct {
-		Type  string    `json:"version_type"`
-		Date  time.Time `json:"date_published"`
-		Files []modFile `json:"files"`
-	}
+	var list []release
 	if err := json.Unmarshal(raw, &list); err != nil {
-		return modFile{}, err
+		return release{}, err
 	}
-	// 정식판을 먼저, 그 안에서 최신을 고릅니다.
 	best := -1
 	for i, v := range list {
 		if len(v.Files) == 0 {
@@ -268,18 +301,39 @@ func findVoiceMod() (modFile, error) {
 		}
 	}
 	if best < 0 {
-		return modFile{}, userError{"마인크래프트 " + gameVersion + "용 음성채팅 모드를 찾지 못했어요.\n서버 운영자에게 알려 주세요."}
+		return release{}, userError{"마인크래프트 " + gameVersion + "용 " + titles[project] + " 파일을 찾지 못했어요.\n서버 운영자에게 알려 주세요."}
 	}
-	f := list[best].Files[0]
-	for _, c := range list[best].Files {
-		if c.Primary {
-			f = c
+	v := list[best]
+	err = v.pick(ext)
+	return v, err
+}
+
+// fetchFile은 파일을 받고, Modrinth가 알려 준 원본과 같은지 확인합니다.
+func fetchFile(f modFile) ([]byte, error) {
+	data, err := get(f.URL)
+	if err != nil {
+		return nil, fmt.Errorf("%s 파일을 내려받지 못했어요: %w", f.name(), err)
+	}
+	if sum := sha512.Sum512(data); !strings.EqualFold(hex.EncodeToString(sum[:]), f.Hashes.SHA512) {
+		return nil, userError{"내려받은 파일이 원본과 달라 설치를 멈췄어요.\n잠시 뒤 다시 눌러 주세요."}
+	}
+	return data, nil
+}
+
+// replaceMod는 새 모드를 넣고, 같은 모드의 옛 버전을 지웁니다.
+func replaceMod(mods, pattern string, f download) error {
+	old, _ := filepath.Glob(filepath.Join(mods, pattern))
+	if err := writeFile(filepath.Join(mods, f.name), f.data); err != nil {
+		return err
+	}
+	for _, p := range old {
+		if filepath.Base(p) != f.name {
+			if err := os.Remove(p); err != nil {
+				return err
+			}
 		}
 	}
-	if !strings.HasSuffix(f.name(), ".jar") || len(f.Hashes.SHA512) != 128 {
-		return modFile{}, errors.New("예상과 다른 모드 파일")
-	}
-	return f, nil
+	return nil
 }
 
 /* ---------- 파일 ---------- */

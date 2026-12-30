@@ -49,10 +49,11 @@ var (
 
 const (
 	wmDestroy, wmClose, wmSetFont, wmCommand = 0x0002, 0x0010, 0x0030, 0x0111
-	wmProgress, wmDone                       = 0x8001, 0x8002
+	wmProgress, wmDone, wmSpecs              = 0x8001, 0x8002, 0x8003
+	bmGetCheck, bmSetCheck                   = 0x00F0, 0x00F1
 	pbmSetPos                                = 0x0402
 	wsChild, wsVisible, wsTabstop            = 0x40000000, 0x10000000, 0x00010000
-	idInstall, idRemove, idClose             = 101, 102, 2 // 2 = Esc
+	idInstall, idRemove, idShader, idClose   = 101, 102, 103, 2 // 2 = Esc
 	mbYesNo, mbError, mbQuestion             = 0x04, 0x10, 0x20
 )
 
@@ -77,6 +78,10 @@ type winRect struct{ left, top, right, bottom int32 }
 
 var ui struct {
 	win, title, text, bar, install, remove, close uintptr
+	specs, verdict, voice, bsl                    uintptr
+	pc                                            specs
+	shader                                        bool
+	shaderErr                                     error
 	busy                                          bool
 	mu                                            sync.Mutex
 	line                                          string
@@ -125,11 +130,17 @@ func start(removing bool) {
 		setText(ui.text, "마인크래프트 런처가 켜져 있어요.\n런처를 닫고 다시 눌러 주세요.")
 		return
 	}
-	if removing && !ask("음성채팅 모드와 프로필을 지울까요?\n스크린샷 같은 개인 파일은 남겨 둬요.", mbYesNo|mbQuestion) {
+	if removing && !ask("음성채팅 모드와 BSL 쉐이더, 프로필을 지울까요?\n스크린샷 같은 개인 파일은 남겨 둬요.", mbYesNo|mbQuestion) {
 		return
 	}
 	ui.busy, ui.removing = true, removing
-	for _, h := range []uintptr{ui.install, ui.remove, ui.close} {
+	r, _, _ := pSend.Call(ui.bsl, bmGetCheck, 0, 0)
+	ui.shader = r == 1 && !removing
+	profile := ""
+	if ui.shader {
+		profile = judge(ui.pc).profile()
+	}
+	for _, h := range []uintptr{ui.install, ui.remove, ui.close, ui.bsl} {
 		enable(h, false)
 	}
 	pShow.Call(ui.bar, 5)
@@ -140,16 +151,16 @@ func start(removing bool) {
 			ui.mu.Unlock()
 			pPost.Call(ui.win, wmProgress, uintptr(p), 0)
 		}
-		var err error
+		var err, shaderErr error
 		if app := os.Getenv("APPDATA"); app == "" || !filepath.IsAbs(app) {
 			err = userError{"Windows 사용자 폴더를 찾지 못했어요."}
 		} else if removing {
 			err = remove(app, report)
 		} else {
-			err = install(app, report)
+			shaderErr, err = install(app, profile, report)
 		}
 		ui.mu.Lock()
-		ui.err = err
+		ui.err, ui.shaderErr = err, shaderErr
 		ui.mu.Unlock()
 		pPost.Call(ui.win, wmDone, 0, 0)
 	}()
@@ -157,12 +168,13 @@ func start(removing bool) {
 
 func done() {
 	ui.mu.Lock()
-	err := ui.err
+	err, shaderErr := ui.err, ui.shaderErr
 	ui.mu.Unlock()
 	ui.busy = false
 	enable(ui.install, true)
 	enable(ui.remove, true)
 	enable(ui.close, true)
+	enable(ui.bsl, judge(ui.pc).tier != 0)
 	var ue userError
 	switch {
 	case errors.As(err, &ue):
@@ -173,18 +185,46 @@ func done() {
 		setText(ui.text, "인터넷 연결을 확인하고 다시 눌러 주세요.\n계속 안 되면 이 창을 찍어 운영자에게 보내 주세요.\n"+err.Error())
 	case ui.removing:
 		setText(ui.title, "지웠어요")
-		setText(ui.text, "음성채팅 모드와 프로필을 지웠어요.\n원래 쓰던 마인크래프트는 그대로예요.")
+		setText(ui.text, "음성채팅 모드와 쉐이더, 프로필을 지웠어요.\n원래 쓰던 마인크래프트는 그대로예요.")
 		setText(ui.install, "설치하기")
 		pShow.Call(ui.bar, 0)
 	default:
 		setText(ui.title, "설치가 끝났어요")
-		setText(ui.text, "마인크래프트 런처를 열고, 플레이 버튼 왼쪽 목록에서\n‘"+profileName+"’을 골라 플레이를 눌러 주세요.\n게임 안에서 V 키를 누르면 마이크 설정이 열려요.")
+		s := "런처를 열고, 플레이 버튼 왼쪽 목록에서\n‘" + profileName + "’을 골라 플레이를 눌러 주세요.\n"
+		switch {
+		case ui.shader && shaderErr != nil:
+			setText(ui.title, "음성채팅만 설치했어요")
+			s = "BSL 쉐이더는 받지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.\n음성채팅은 바로 쓸 수 있어요.\n" + strings.SplitN(shaderErr.Error(), "\n", 2)[0]
+		case ui.shader:
+			s += "쉐이더는 바로 켜져 있어요. K 키로 끄고 켤 수 있어요.\nV 키를 누르면 마이크 설정이 열려요."
+		default:
+			s += "게임 안에서 V 키를 누르면 마이크 설정이 열려요."
+		}
+		setText(ui.text, s)
 		setText(ui.install, "다시 설치하기")
 		pFocus.Call(ui.close)
 	}
 	if err != nil {
 		pShow.Call(ui.bar, 0)
 	}
+}
+
+func showSpecs() {
+	v := judge(ui.pc)
+	text, suggested := v.shader()
+	setText(ui.title, "내 PC를 확인했어요")
+	setText(ui.specs, ui.pc.lines(v))
+	setText(ui.verdict, v.game()+"\n"+text)
+	// 전에 쉐이더를 설치했다면 다시 설치할 때도 켜 둠
+	old, _ := filepath.Glob(filepath.Join(os.Getenv("APPDATA"), folderName, "mods", "iris-fabric-*.jar"))
+	on := uintptr(0)
+	if v.tier != 0 && (suggested || len(old) > 0) {
+		on = 1
+	}
+	pSend.Call(ui.bsl, bmSetCheck, on, 0)
+	enable(ui.bsl, v.tier != 0)
+	enable(ui.install, true)
+	pFocus.Call(ui.install)
 }
 
 func proc(h, m, wp, lp uintptr) uintptr {
@@ -212,6 +252,9 @@ func proc(h, m, wp, lp uintptr) uintptr {
 		ui.mu.Unlock()
 		setText(ui.text, s)
 		pSend.Call(ui.bar, pbmSetPos, wp, 0)
+		return 0
+	case wmSpecs:
+		showSpecs()
 		return 0
 	case wmDone:
 		done()
@@ -250,12 +293,12 @@ func main() {
 	pRegister.Call(uintptr(unsafe.Pointer(&wc)))
 
 	const style = 0x00CA0000 // 제목 줄, 닫기, 최소화
-	r := winRect{0, 0, int32(px(500)), int32(px(250))}
+	r := winRect{0, 0, int32(px(500)), int32(px(434))}
 	pAdjust.Call(uintptr(unsafe.Pointer(&r)), style, 0, 0)
 	cw, ch := uintptr(r.right-r.left), uintptr(r.bottom-r.top)
 	sw, _, _ := pMetrics.Call(0)
 	sh, _, _ := pMetrics.Call(1)
-	ui.win, _, _ = pCreate.Call(0, ptr("VacationVoice"), ptr("Vacation Minecraft 음성채팅 설치"), style, (sw-cw)/2, (sh-ch)/2, cw, ch, 0, 0, inst, 0)
+	ui.win, _, _ = pCreate.Call(0, ptr("VacationVoice"), ptr("Vacation Minecraft 설치"), style, (sw-cw)/2, (sh-ch)/2, cw, ch, 0, 0, inst, 0)
 
 	big, normal := font(22, 700), font(15, 400)
 	child := func(class, text string, st, x, y, cx, cy, id int, f uintptr) uintptr {
@@ -263,15 +306,24 @@ func main() {
 		pSend.Call(h, wmSetFont, f, 1)
 		return h
 	}
-	ui.title = child("STATIC", "음성채팅을 설치할까요?", 0, 24, 20, 452, 34, 0, big)
-	ui.text = child("STATIC", "가까이 있는 사람과 목소리로 이야기할 수 있게 해 주는 모드예요.\n마인크래프트 "+gameVersion+" 전용 프로필을 새로 만들고,\n원래 쓰던 설정과 월드는 건드리지 않아요.", 0, 24, 62, 452, 78, 0, normal)
-	ui.bar = child("msctls_progress32", "", 0, 24, 148, 452, 18, 0, normal)
+	ui.title = child("STATIC", "내 PC를 확인하고 있어요", 0, 24, 18, 452, 34, 0, big)
+	ui.specs = child("STATIC", "", 0, 24, 58, 452, 44, 0, normal)
+	ui.verdict = child("STATIC", "", 0, 24, 108, 452, 70, 0, normal)
+	const checkBox = 3 // BS_AUTOCHECKBOX
+	ui.voice = child("BUTTON", "음성채팅 모드 (가까이 있는 사람과 목소리로 이야기해요)", checkBox, 24, 190, 452, 26, 0, normal)
+	pSend.Call(ui.voice, bmSetCheck, 1, 0)
+	enable(ui.voice, false)
+	ui.bsl = child("BUTTON", "BSL 쉐이더도 설치할까요? (빛과 그림자가 예뻐져요)", wsTabstop|checkBox, 24, 218, 452, 26, idShader, normal)
+	enable(ui.bsl, false)
+	ui.text = child("STATIC", "마인크래프트 "+gameVersion+" 전용 프로필을 새로 만들어요.\n원래 쓰던 설정과 월드는 건드리지 않아요.\nPC 사양은 이 창에만 보이고 어디에도 보내지 않아요.", 0, 24, 254, 452, 84, 0, normal)
+	ui.bar = child("msctls_progress32", "", 0, 24, 344, 452, 16, 0, normal)
 	pShow.Call(ui.bar, 0)
-	ui.install = child("BUTTON", "설치하기", wsTabstop|1, 24, 190, 190, 40, idInstall, normal)
-	ui.remove = child("BUTTON", "지우기", wsTabstop, 226, 190, 120, 40, idRemove, normal)
-	ui.close = child("BUTTON", "닫기", wsTabstop, 358, 190, 118, 40, idClose, normal)
+	ui.install = child("BUTTON", "설치하기", wsTabstop|1, 24, 374, 190, 40, idInstall, normal)
+	enable(ui.install, false)
+	ui.remove = child("BUTTON", "지우기", wsTabstop, 226, 374, 120, 40, idRemove, normal)
+	ui.close = child("BUTTON", "닫기", wsTabstop, 358, 374, 118, 40, idClose, normal)
+	go func() { ui.pc = readSpecs(); pPost.Call(ui.win, wmSpecs, 0, 0) }()
 	pShow.Call(ui.win, 1)
-	pFocus.Call(ui.install)
 
 	var m winMsg
 	for {

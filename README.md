@@ -1,6 +1,6 @@
 # Vacation Minecraft
 
-친구들이 함께하는 마인크래프트 서버의 안내 페이지입니다. 상자 안에서 음성채팅 설치기와 디스코드 초대장을 받을 수 있습니다.
+친구들이 함께하는 마인크래프트 서버의 안내 페이지입니다. 상자 안에서 설치기(음성채팅, BSL 쉐이더)와 디스코드 초대장을 받을 수 있습니다.
 
 **https://vacation-minecraft.github.io** (상자로 바로 가기: 주소 뒤에 `#chest`)
 
@@ -31,9 +31,13 @@
 
 ## 설치기가 하는 일
 
+먼저 그래픽카드, 메모리, CPU를 읽어 마인크래프트와 BSL 쉐이더를 쓸 수 있는지 알려 줍니다. 읽은 값은 창에만 보이고 어디에도 보내지 않습니다. 판단 기준은 `js/pc.js`와 같아서, 한쪽을 고치면 `installer/specs.go`도 같이 고쳐야 합니다(`installer/testdata/check.mjs`를 돌린 뒤 `go test`).
+
 1. `.minecraft/versions/vacation-minecraft-voice-26.3`에 Fabric 실행 정보를 넣습니다.
 2. Modrinth에서 Simple Voice Chat을 받아 SHA-512로 확인한 뒤 `%APPDATA%\.vacation-minecraft\mods`에 넣습니다.
 3. 런처에 `Vacation Minecraft (음성채팅)` 프로필을 추가합니다. 런처 설정은 처음 한 번 `.vacation-backup`으로 복사해 둡니다.
+
+BSL 쉐이더를 골랐다면 Modrinth에서 Iris, Sodium, BSL Shaders도 받아 넣고, 사양에 맞는 품질(HIGH 또는 MEDIUM)로 켜 둡니다. BSL은 재배포가 허락되지 않아 저장소나 exe에 넣지 않고, 설치할 때마다 원래 배포처에서 받습니다. 쉐이더를 받지 못해도 음성채팅 설치는 끝까지 합니다.
 
 기존 월드, 설정, 다른 프로필은 바꾸지 않습니다. 관리자 권한도 쓰지 않습니다.
 
@@ -44,6 +48,7 @@
 ## 쓰인 것
 
 - three.js 0.188.0 (MIT, `vendor/three-LICENSE.txt`)
+- 설치할 때 받는 것: Fabric Loader, Simple Voice Chat, Iris, Sodium, BSL Shaders (각 배포처의 라이선스를 따름)
 - Galmuri11 글꼴 (SIL OFL 1.1, `fonts/Galmuri-LICENSE.txt`)
 
 비공식 팬 페이지이며 Mojang, Microsoft와 관련이 없습니다.

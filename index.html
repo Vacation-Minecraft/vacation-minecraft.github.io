@@ -5,7 +5,7 @@
 <title>Vacation Minecraft</title>
 <meta name="claude:search" content="블록으로 지은 3D 한옥거리 홈페이지. 눈을 뜨면 한복 입은 빨간 양이 앞에 있고, 양을 따라 눈 내린 거리를 걸어가면 상자에서 음성채팅 설치기와 디스코드 초대장을 받을 수 있습니다.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="빨간 양을 따라 한옥거리를 걸어가면, 상자 안에 음성채팅 설치기와 디스코드 초대장이 있어요.">
+<meta name="description" content="빨간 양을 따라 한옥거리를 걸어가면, 상자 안에 음성채팅과 쉐이더 설치기, 디스코드 초대장이 있어요.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0d0809">
 <meta property="og:title" content="Vacation Minecraft">
@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://vacation-minecraft.github.io/themes/hanok/og.jpg">
 <link rel="icon" href="img/icon.png">
 <link rel="preload" href="fonts/Galmuri11-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=8">
+<link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body class="asleep">
 <canvas id="world" aria-hidden="true"></canvas>
@@ -45,11 +45,12 @@
     <article id="item-voice">
       <canvas class="icon" data-icon="horn" width="16" height="16" aria-hidden="true"></canvas>
       <div>
-        <h3>음성채팅 설치기</h3>
-        <p>가까이 있는 사람과 목소리로 이야기할 수 있게 해 주는 모드를 자동으로 설치해요.</p>
+        <h3>음성채팅, BSL 쉐이더 설치기</h3>
+        <p>내 PC 사양을 확인하고, 버튼 한 번으로 설치해요. 쉐이더는 원할 때만 함께 설치해요.</p>
         <p class="fine">Windows용<span id="size"></span>. 원래 쓰던 마인크래프트 설정과 월드는 건드리지 않아요.</p>
       </div>
       <a id="download" class="stone go" href="downloads/VacationMinecraftVoiceSetup.exe" download>설치기 내려받기</a>
+      <figure class="look"><img src="img/bsl.webp" width="1200" height="488" loading="lazy" alt="BSL 쉐이더를 켜고 본 서버의 새해 한옥마을. 눈 쌓인 기와 대문에 그림자가 지고 하늘에 구름이 떠 있다."><figcaption class="fine">BSL 쉐이더를 켜고 본 우리 서버예요.</figcaption></figure>
     </article>
 
     <article id="item-invite">
@@ -75,7 +76,7 @@
       <canvas class="icon" data-icon="book" width="16" height="16" aria-hidden="true"></canvas>
       <div>
         <h3>설명서</h3>
-        <p>설치하고 접속하는 방법이에요. 음성채팅 없이도 게임은 할 수 있어요.</p>
+        <p>설치하고 접속하는 방법이에요. 음성채팅이나 쉐이더 없이도 게임은 할 수 있어요.</p>
       </div>
       <button id="read" class="stone" type="button" aria-expanded="false" aria-controls="guide">설명서 펼치기</button>
       <div id="guide" hidden>
@@ -84,8 +85,8 @@
             <img src="img/guide/1-download.svg" width="480" height="270" loading="lazy" alt="브라우저의 다운로드 목록에서 VacationMinecraftVoiceSetup.exe 아래 파일 열기를 누르는 예시"></li>
           <li>“Windows의 PC 보호” 창이 뜨면 <b>추가 정보</b>를 누르고 <b>실행</b>을 눌러요. 개인이 만든 프로그램이라 뜨는 안내예요. 창이 안 뜨면 다음으로 넘어가요.
             <img src="img/guide/2-protect.svg" width="480" height="270" loading="lazy" alt="파란 경고 창에서 추가 정보를 누른 다음 왼쪽 아래 실행을 누르는 예시"></li>
-          <li><b>설치하기</b>를 누르고 “설치가 끝났어요”가 나올 때까지 기다려요.
-            <img src="img/guide/3-install.svg" width="480" height="270" loading="lazy" alt="설치기 창에서 왼쪽 아래 설치하기 버튼을 누르는 예시"></li>
+          <li>설치기가 내 PC 사양을 확인해요. <b>BSL 쉐이더</b>도 쓰고 싶으면 체크해 두고, 아니면 체크를 꺼요. <b>설치하기</b>를 누르고 “설치가 끝났어요”가 나올 때까지 기다려요.
+            <img src="img/guide/3-install.svg?v=2" width="480" height="270" loading="lazy" alt="설치기 창에서 BSL 쉐이더를 설치할지 체크하고, 왼쪽 아래 설치하기 버튼을 누르는 예시"></li>
           <li>마인크래프트 런처를 열고 플레이 버튼 왼쪽 목록을 눌러 <b>Vacation Minecraft (음성채팅)</b>을 고른 뒤 <b>플레이</b>를 눌러요.
             <img src="img/guide/4-launcher.svg" width="480" height="270" loading="lazy" alt="런처 아래쪽 목록을 열어 Vacation Minecraft (음성채팅)을 고르고 플레이를 누르는 예시"></li>
           <li>게임이 켜지면 <b>멀티플레이</b>, <b>서버 추가</b>를 차례로 눌러요. <b>서버 주소</b> 칸에 디스코드에서 받은 주소를 넣고 <b>완료</b>를 누른 뒤, 목록에 생긴 서버를 두 번 눌러 들어가요.
@@ -118,6 +119,6 @@ window.freshen = function () {
 addEventListener('error', function (e) { if (!window.started && (e.message || e.target.tagName === 'SCRIPT')) window.freshen(); }, true);
 </script>
 <!-- css나 js를 고치면 v 숫자를 올려 주세요. 방문자 브라우저에 예전 파일이 섞이지 않습니다. -->
-<script type="module" src="js/main.js?v=14"></script>
+<script type="module" src="js/main.js?v=15"></script>
 </body>
 </html>

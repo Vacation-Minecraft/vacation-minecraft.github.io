@@ -1,6 +1,8 @@
 package main
 
 import (
+	"archive/zip"
+	"bytes"
 	"crypto/sha512"
 	"encoding/hex"
 	"encoding/json"
@@ -13,7 +15,22 @@ import (
 	"testing"
 )
 
+const bslProps = "# BSL\r\nprofile.comment=설명\r\nprofile.LOW=SHADOW !AO shadowMapResolution=1024\r\nprofile.MEDIUM=profile.LOW AO shadowMapResolution=2048 \\\r\n  LIGHT_SHAFT:2 !program.composite3\r\n  profile.HIGH = profile.MEDIUM shadowMapResolution=3072 FXAA\r\nsliders=AO shadowMapResolution\r\n"
+
+func bslZip() []byte {
+	var b bytes.Buffer
+	z := zip.NewWriter(&b)
+	w, _ := z.Create("shaders/shaders.properties")
+	w.Write([]byte(bslProps))
+	z.Close()
+	return b.Bytes()
+}
+
+// noShaders: BSL 주소만 고장 난 경우
+var noShaders bool
+
 func fake(t *testing.T, badHash bool) {
+	noShaders = false
 	jar := []byte("jar-content")
 	mux := http.NewServeMux()
 	srv := httptest.NewServer(mux)
@@ -40,8 +57,27 @@ func fake(t *testing.T, badHash bool) {
 		fmt.Fprintf(w, `[{"version_type":"beta","date_published":"2026-12-12T00:00:00Z","files":%s},{"version_type":"release","date_published":"2026-10-01T00:00:00Z","files":%s},{"version_type":"release","date_published":"2026-11-20T00:00:00Z","files":%s}]`,
 			f("voicechat-fabric-beta.jar"), f("voicechat-fabric-old.jar"), f("voicechat-fabric-new.jar"))
 	})
+	one := func(name string, data []byte, extra string) string {
+		sum := sha512.Sum512(data)
+		mux.HandleFunc("/file/"+name, func(w http.ResponseWriter, r *http.Request) { w.Write(data) })
+		return fmt.Sprintf(`{"version_type":"release","date_published":"2026-12-05T00:00:00Z","files":[{"url":"%s/file/%s","filename":"%s","primary":true,"hashes":{"sha512":"%s"}}]%s}`, srv.URL, name, name, hex.EncodeToString(sum[:]), extra)
+	}
+	reply := func(path, loader, body string) {
+		mux.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
+			if loader != "" && r.URL.Query().Get("loaders") != `["`+loader+`"]` || noShaders {
+				w.WriteHeader(404)
+				return
+			}
+			fmt.Fprint(w, body)
+		})
+	}
+	// Iris가 0.9.3을 지정하면 최신인 0.9.4가 있어도 0.9.3을 받아야 함
+	reply("/v2/project/iris/version", "fabric", "["+one("iris-fabric-1.12.3+mc26.3.jar", []byte("iris"), `,"dependencies":[{"project_id":"AANobbMI","version_id":"tFcTKXDx","dependency_type":"required"}]`)+"]")
+	reply("/v2/version/tFcTKXDx", "", one("sodium-fabric-0.9.3+mc26.3.jar", []byte("sodium"), ""))
+	reply("/v2/project/sodium/version", "fabric", "["+one("sodium-fabric-0.9.4+mc26.3.jar", []byte("sodium4"), "")+"]")
+	reply("/v2/project/bsl-shaders/version", "iris", "["+one("BSL_v10.1.8.zip", bslZip(), "")+"]")
 	mux.HandleFunc("/jar", func(w http.ResponseWriter, r *http.Request) { w.Write(jar) })
-	fabricMeta, modrinthAPI = srv.URL, srv.URL
+	fabricMeta, modrinthAPI, modrinthCDN = srv.URL, srv.URL, srv.URL+"/"
 }
 
 const launcher = `{"profiles":{"abc":{"name":"내 프로필 <1>","type":"custom","unknownField":123456789012345678}},"settings":{"keepLauncherOpen":true},"version":3}`
@@ -61,7 +97,7 @@ func TestInstallTwiceThenRemove(t *testing.T) {
 	app, mc := setup(t)
 	game := filepath.Join(app, folderName)
 	for i := 0; i < 2; i++ {
-		if err := install(app, quiet); err != nil {
+		if _, err := install(app, "", quiet); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -109,7 +145,7 @@ func TestInstallTwiceThenRemove(t *testing.T) {
 func TestFailuresLeaveNothing(t *testing.T) {
 	fake(t, true)
 	app, mc := setup(t)
-	if err := install(app, quiet); err == nil {
+	if _, err := install(app, "HIGH", quiet); err == nil {
 		t.Fatal("해시가 다른데 설치됨")
 	}
 	if raw, _ := os.ReadFile(filepath.Join(mc, "launcher_profiles.json")); string(raw) != launcher {
@@ -118,7 +154,7 @@ func TestFailuresLeaveNothing(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(app, folderName)); err == nil {
 		t.Fatal("실패했는데 폴더가 생김")
 	}
-	if err := install(t.TempDir(), quiet); err == nil || !strings.Contains(err.Error(), "찾지 못했어요") {
+	if _, err := install(t.TempDir(), "", quiet); err == nil || !strings.Contains(err.Error(), "찾지 못했어요") {
 		t.Fatalf("런처 없음: %v", err)
 	}
 }
@@ -126,5 +162,133 @@ func TestFailuresLeaveNothing(t *testing.T) {
 func TestBadFilenameStaysInside(t *testing.T) {
 	if n := (modFile{Filename: `..\..\evil.jar`}).name(); n != "evil.jar" {
 		t.Fatal(n)
+	}
+}
+
+func read(t *testing.T, parts ...string) string {
+	b, err := os.ReadFile(filepath.Join(parts...))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+func names(dir string) string {
+	l, _ := filepath.Glob(filepath.Join(dir, "*"))
+	for i := range l {
+		l[i] = filepath.Base(l[i])
+	}
+	return strings.Join(l, " ")
+}
+
+func TestShaders(t *testing.T) {
+	fake(t, false)
+	app, _ := setup(t)
+	game := filepath.Join(app, folderName)
+	os.MkdirAll(filepath.Join(game, "mods"), 0o755)
+	for _, n := range []string{"sodium-fabric-0.9.4+mc26.3.jar", "iris-fabric-1.11.7+mc26.3.jar", "other.jar"} { // 직접 넣어 둔 옛 파일과 다른 모드
+		os.WriteFile(filepath.Join(game, "mods", n), nil, 0o644)
+	}
+	if warn, err := install(app, "HIGH", quiet); warn != nil || err != nil {
+		t.Fatal(warn, err)
+	}
+	if n := names(filepath.Join(game, "mods")); n != "iris-fabric-1.12.3+mc26.3.jar other.jar sodium-fabric-0.9.3+mc26.3.jar voicechat-fabric-new.jar" {
+		t.Fatal(n)
+	}
+	if s := read(t, game, "shaderpacks", "BSL_v10.1.8.zip.txt"); s != "AO=true\nFXAA=true\nLIGHT_SHAFT=2\nSHADOW=true\nshadowMapResolution=3072\n" {
+		t.Fatalf("%q", s)
+	}
+	conf := filepath.Join(game, "config", "iris.properties")
+	if s := read(t, conf); s != "shaderPack=BSL_v10.1.8.zip\nenableShaders=true\n" {
+		t.Fatalf("%q", s)
+	}
+	// 게임에서 바꾼 품질과 다른 설정은 다시 설치해도 남고, 꺼 둔 쉐이더는 다시 켜짐
+	os.WriteFile(filepath.Join(game, "shaderpacks", "BSL_v10.1.8.zip.txt"), []byte("AO=false\n"), 0o644)
+	os.WriteFile(conf, []byte("#comment\r\nshaderPack=BSL_v10.1.7.zip\r\nenableShaders=false\r\nmaxShadowRenderDistance=12\r\n"), 0o644)
+	if warn, err := install(app, "MEDIUM", quiet); warn != nil || err != nil {
+		t.Fatal(warn, err)
+	}
+	if s := read(t, game, "shaderpacks", "BSL_v10.1.8.zip.txt"); s != "AO=false\n" {
+		t.Fatalf("%q", s)
+	}
+	if s := read(t, conf); s != "#comment\nmaxShadowRenderDistance=12\nshaderPack=BSL_v10.1.8.zip\nenableShaders=true\n" {
+		t.Fatalf("%q", s)
+	}
+	// 다른 쉐이더팩을 쓰고 있으면 바꾸지 않음
+	os.WriteFile(conf, []byte("shaderPack=Mine.zip\n"), 0o644)
+	os.WriteFile(filepath.Join(game, "shaderpacks", "Mine.zip"), nil, 0o644)
+	install(app, "HIGH", quiet)
+	if s := read(t, conf); s != "shaderPack=Mine.zip\n" {
+		t.Fatalf("%q", s)
+	}
+	if err := remove(app, quiet); err != nil {
+		t.Fatal(err)
+	}
+	if n := names(filepath.Join(game, "shaderpacks")); n != "Mine.zip" {
+		t.Fatal(n)
+	}
+	if _, err := os.Stat(conf); err == nil {
+		t.Fatal("iris 설정이 남음")
+	}
+}
+
+func TestShaderFailureKeepsVoice(t *testing.T) {
+	fake(t, false)
+	noShaders = true
+	app, mc := setup(t)
+	warn, err := install(app, "HIGH", quiet)
+	if err != nil || warn == nil {
+		t.Fatal(warn, err)
+	}
+	if n := names(filepath.Join(app, folderName, "mods")); n != "voicechat-fabric-new.jar" {
+		t.Fatal(n)
+	}
+	if !strings.Contains(read(t, mc, "launcher_profiles.json"), profileKey) {
+		t.Fatal("프로필이 없음")
+	}
+}
+
+func TestPackOptions(t *testing.T) {
+	if o, err := packOptions(bslZip(), "MEDIUM"); err != nil || string(o) != "AO=true\nLIGHT_SHAFT=2\nSHADOW=true\nshadowMapResolution=2048\n" {
+		t.Fatalf("%q %v", o, err)
+	}
+	if o, err := packOptions(bslZip(), "없음"); err != nil || o != nil { // 이름이 바뀌었으면 BSL 기본값으로
+		t.Fatalf("%q %v", o, err)
+	}
+	if _, err := packOptions([]byte("<html>"), "HIGH"); err == nil {
+		t.Fatal("zip이 아닌데 통과함")
+	}
+}
+
+func TestSameJudgementAsWebsite(t *testing.T) {
+	var want map[string]int
+	if err := json.Unmarshal([]byte(read(t, "testdata", "gpus.json")), &want); err != nil || len(want) < 50 {
+		t.Fatal(err, len(want))
+	}
+	for n, tier := range want {
+		if got := gpuTier(n); got != tier {
+			t.Errorf("%s: 설치기 %d, 홈페이지 %d", n, got, tier)
+		}
+	}
+}
+
+func TestJudge(t *testing.T) {
+	for _, c := range []struct {
+		s    specs
+		tier int
+		gpu  string
+	}{
+		{specs{[]string{"Intel(R) UHD Graphics 630", "NVIDIA GeForce RTX 3060"}, 16, 12, 3686400}, 3, "NVIDIA GeForce RTX 3060"},
+		{specs{[]string{"Parsec Virtual Display Adapter", "NVIDIA GeForce GTX 1060 6GB"}, 16, 12, 2073600}, 2, "NVIDIA GeForce GTX 1060 6GB"},
+		{specs{[]string{"NVIDIA GeForce RTX 3060"}, 16, 12, 8294400}, 2, "NVIDIA GeForce RTX 3060"},
+		{specs{[]string{"NVIDIA GeForce GTX 1060 6GB"}, 16, 12, 8294400}, 1, "NVIDIA GeForce GTX 1060 6GB"},
+		{specs{[]string{"NVIDIA GeForce RTX 3060"}, 4, 12, 2073600}, 0, "NVIDIA GeForce RTX 3060"},
+		{specs{[]string{"NVIDIA GeForce RTX 3060"}, 6, 12, 2073600}, 1, "NVIDIA GeForce RTX 3060"},
+		{specs{[]string{"NVIDIA GeForce RTX 3060"}, 16, 2, 2073600}, 0, "NVIDIA GeForce RTX 3060"},
+		{specs{[]string{"Intel(R) Iris(R) Xe Graphics"}, 8, 8, 2073600}, 1, "Intel Iris Xe Graphics"},
+		{specs{nil, 0, 0, 0}, -1, "확인하지 못함"},
+	} {
+		if v := judge(c.s); v.tier != c.tier || v.gpu != c.gpu {
+			t.Errorf("%+v → %+v", c.s, v)
+		}
 	}
 }

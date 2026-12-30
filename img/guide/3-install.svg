@@ -1,19 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" font-family="Malgun Gothic,Apple SD Gothic Neo,Noto Sans KR,sans-serif">
-<rect x="0" y="0" width="480" height="270" fill="#dfe5ec" stroke="none" stroke-width="1" rx="0"/>
-<rect x="14" y="14" width="452" height="242" fill="#f0f0f0" stroke="#8d99a6" stroke-width="2" rx="6"/>
-<rect x="15" y="15" width="450" height="34" fill="#fff" stroke="none" stroke-width="1" rx="6"/>
-<text x="28" y="37" font-size="13" fill="#222" font-weight="400" text-anchor="start">Vacation Minecraft 음성채팅 설치</text>
-<text x="442" y="38" font-size="17" fill="#222" font-weight="400" text-anchor="middle">×</text>
-<text x="34" y="84" font-size="21" fill="#222" font-weight="700" text-anchor="start">음성채팅을 설치할까요?</text>
-<text x="34" y="114" font-size="14" fill="#222" font-weight="400" text-anchor="start">가까이 있는 사람과 목소리로 이야기할 수 있게</text>
-<text x="34" y="135" font-size="14" fill="#222" font-weight="400" text-anchor="start">해 주는 모드예요.</text>
-<rect x="34" y="198" width="170" height="40" fill="#e1e1e1" stroke="#0078d7" stroke-width="2" rx="0"/>
-<text x="119" y="224" font-size="16" fill="#111" font-weight="700" text-anchor="middle">설치하기</text>
-<rect x="220" y="198" width="104" height="40" fill="#e1e1e1" stroke="#adadad" stroke-width="2" rx="0"/>
-<text x="272" y="224" font-size="16" fill="#111" font-weight="700" text-anchor="middle">지우기</text>
-<rect x="340" y="198" width="104" height="40" fill="#e1e1e1" stroke="#adadad" stroke-width="2" rx="0"/>
-<text x="392" y="224" font-size="16" fill="#111" font-weight="700" text-anchor="middle">닫기</text>
-<rect x="27" y="191" width="184" height="54" fill="none" stroke="#e5263a" stroke-width="4" rx="6"/>
-<circle cx="119" cy="172" r="15" fill="#e5263a" stroke="#fff" stroke-width="3"/>
-<text x="119" y="178" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">1</text>
+<rect x="0" y="0" width="480" height="270" fill="#dfe5ec" stroke="none" stroke-width="2" rx="0"/>
+<rect x="14" y="8" width="452" height="254" fill="#fff" stroke="#8d99a6" stroke-width="2" rx="6"/>
+<text x="28" y="28" font-size="13" fill="#222" font-weight="400" text-anchor="start">Vacation Minecraft 설치</text>
+<text x="442" y="29" font-size="17" fill="#222" font-weight="400" text-anchor="middle">×</text>
+<path d="M15 38H465" stroke="#d5dbe1"/>
+<text x="34" y="66" font-size="19" fill="#222" font-weight="700" text-anchor="start">내 PC를 확인했어요</text>
+<text x="34" y="90" font-size="13" fill="#222" font-weight="400" text-anchor="start">그래픽카드: GeForce RTX 3060</text>
+<text x="34" y="109" font-size="13" fill="#222" font-weight="400" text-anchor="start">BSL 쉐이더: 쓸 수 있어요.</text>
+<rect x="35" y="126" width="13" height="13" fill="#e8e8e8" stroke="#aaa" stroke-width="1.5" rx="0"/>
+<path d="M38 132l3 4 5-7" fill="none" stroke="#999" stroke-width="2"/>
+<text x="56" y="137" font-size="13" fill="#888" font-weight="400" text-anchor="start">음성채팅 모드</text>
+<rect x="35" y="153" width="13" height="13" fill="#fff" stroke="#0078d7" stroke-width="1.5" rx="0"/>
+<path d="M38 159l3 4 5-7" fill="none" stroke="#0078d7" stroke-width="2"/>
+<text x="56" y="164" font-size="13" fill="#222" font-weight="400" text-anchor="start">BSL 쉐이더도 설치할까요?</text>
+<rect x="27" y="145" width="212" height="29" fill="none" stroke="#e5263a" stroke-width="4" rx="6"/>
+<circle cx="262" cy="159" r="14" fill="#e5263a" stroke="#fff" stroke-width="3"/><text x="262" y="165" font-size="16" fill="#fff" font-weight="700" text-anchor="middle">1</text>
+<rect x="34" y="208" width="170" height="38" fill="#f3f3f3" stroke="#0078d7" stroke-width="2" rx="0"/>
+<text x="119.0" y="233" font-size="15" fill="#111" font-weight="700" text-anchor="middle">설치하기</text>
+<rect x="220" y="208" width="104" height="38" fill="#f3f3f3" stroke="#adadad" stroke-width="2" rx="0"/>
+<text x="272.0" y="233" font-size="15" fill="#111" font-weight="700" text-anchor="middle">지우기</text>
+<rect x="340" y="208" width="104" height="38" fill="#f3f3f3" stroke="#adadad" stroke-width="2" rx="0"/>
+<text x="392.0" y="233" font-size="15" fill="#111" font-weight="700" text-anchor="middle">닫기</text>
+<rect x="27" y="201" width="184" height="52" fill="none" stroke="#e5263a" stroke-width="4" rx="6"/>
+<circle cx="119" cy="192" r="14" fill="#e5263a" stroke="#fff" stroke-width="3"/><text x="119" y="198" font-size="16" fill="#fff" font-weight="700" text-anchor="middle">2</text>
 </svg>

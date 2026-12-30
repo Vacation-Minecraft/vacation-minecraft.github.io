@@ -2,7 +2,7 @@
 // 읽은 값은 이 화면에만 보여 주고 어디에도 저장하거나 보내지 않습니다.
 // 기준: Mojang 공식 최소 사양(2026-07-21) = 메모리 8GB(내장 그래픽은 12GB), 4코어, Vulkan 1.3 그래픽카드
 //       https://www.minecraft.net/en-us/article/minecraft-java-edition-system-requirements
-import { CONFIG } from './config.js';
+import { CONFIG } from './config.js?v=10';
 
 // 쉐이더에 필요한 파일 3개. page는 받을 파일을 못 찾았을 때 대신 여는 페이지입니다.
 const FILES = [['Sodium', 'mod', 'sodium', 'fabric'], ['Iris', 'mod', 'iris', 'fabric'], ['BSL 쉐이더', 'shader', 'bsl-shaders', 'iris']]
@@ -129,6 +129,13 @@ function install(profile, mac) {
   el('p', { className: 'fine', textContent: '그림은 이해를 돕는 예시라서 실제 화면과 조금 다를 수 있어요. 빨간 번호 순서대로 하면 돼요.' })];
 }
 
+// Windows는 설치기가 다 해 주고, 직접 넣는 방법은 접어 둡니다.
+function withInstaller(profile) {
+  return [el('p', {}, '위에 있는 ', b('설치기'), '를 실행하고 ', b('BSL 쉐이더도 설치할까요?'), '에 체크한 채로 ', b('설치하기'), '를 눌러요. 필요한 파일을 받아서 넣고, 품질도 이 컴퓨터에 맞춰 줘요.'),
+    el('div', {}, el('a', { className: 'stone go', href: CONFIG.installer, download: '', textContent: '설치기 내려받기' })),
+    el('details', {}, el('summary', { textContent: '설치기 없이 직접 넣는 방법' }), el('div', {}, ...install(profile, false)))];
+}
+
 function result(r, mac) {
   if (r.tier === null) return [];
   if (r.tier === 0) return [
@@ -140,7 +147,7 @@ function result(r, mac) {
     el('p', { textContent: '쉐이더 없이 하는 걸 추천해요. 끊기면 비디오 설정에서 렌더 거리를 8 정도로 낮춰 보세요.' })];
   const profile = r.tier === 3 ? 'High' : 'Medium';
   return [play, verdict('BSL 쉐이더', true, '이 컴퓨터에서 쓸 수 있어요.'),
-    table([['BSL 프로필', profile], ['렌더 거리', r.tier === 3 ? '12~16' : '10~12']]), el('h4', { textContent: 'BSL 쉐이더 설치하는 방법' }), ...install(profile, mac)];
+    table([['BSL 프로필', profile], ['렌더 거리', r.tier === 3 ? '12~16' : '10~12']]), el('h4', { textContent: 'BSL 쉐이더 설치하는 방법' }), ...(mac ? install(profile, mac) : withInstaller(profile))];
 }
 
 export function checkPc(box) {

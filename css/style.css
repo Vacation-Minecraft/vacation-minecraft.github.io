@@ -80,6 +80,11 @@ h3{font-size:18px;line-height:1.4}
 #guide a{color:#8b1d31}
 .sheet{grid-column:1/-1;background:var(--paper);border:2px solid #16110f;padding:16px 18px;display:grid;gap:12px}
 .sheet a:not(.stone){color:#8b1d31}
+.sheet summary{cursor:pointer;min-height:44px;display:list-item;padding:8px 0;font-weight:700}
+.sheet details>div{display:grid;gap:12px;padding-top:8px}
+.look{grid-column:1/-1;margin:6px 0 0}
+.look img{display:block;width:100%;height:auto;border:2px solid #16110f}
+.look figcaption{margin-top:6px}
 .sheet h4{margin:0;font-size:18px;line-height:1.4}
 .sheet ol{padding-left:26px;display:grid;gap:24px}
 .sheet dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 16px}
