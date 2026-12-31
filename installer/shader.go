@@ -5,7 +5,6 @@ package main
 import (
 	"archive/zip"
 	"bytes"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -15,8 +14,6 @@ import (
 	"sort"
 	"strings"
 )
-
-const sodiumID = "AANobbMI" // Modrinth의 Sodium 프로젝트
 
 type download struct {
 	name string
@@ -30,42 +27,20 @@ type shaderSet struct {
 
 // fetchShaders는 필요한 파일을 모두 받기만 하고 디스크에는 쓰지 않습니다.
 func fetchShaders(profile string, report step) (*shaderSet, error) {
-	report(48, "쉐이더 모드를 찾고 있어요")
-	iris, err := latest("iris", "fabric", ".jar")
-	if err != nil {
-		return nil, err
-	}
-	// Iris는 맞는 Sodium 버전을 지정해 둡니다. 최신판끼리 짝이 안 맞을 수 있어 지정된 것을 받습니다.
-	var sodium release
-	for _, d := range iris.Dependencies {
-		if d.Project == sodiumID && d.Version != "" && d.Type == "required" {
-			if sodium, err = byID(d.Version, ".jar"); err != nil {
-				return nil, err
-			}
-		}
-	}
-	if sodium.File.URL == "" {
-		if sodium, err = latest("sodium", "fabric", ".jar"); err != nil {
-			return nil, err
-		}
-	}
-	bsl, err := latest("bsl-shaders", "iris", ".zip")
-	if err != nil {
-		return nil, err
-	}
 	set := &shaderSet{}
-	for i, f := range []modFile{sodium.File, iris.File, bsl.File} {
+	for i, p := range []pin{pins.sodium, pins.iris, pins.bsl} {
 		report(54+i*7, []string{"Sodium을 내려받고 있어요", "Iris를 내려받고 있어요", "BSL 쉐이더를 내려받고 있어요"}[i])
-		data, err := fetchFile(f)
+		d, err := fetchFile(p)
 		if err != nil {
 			return nil, err
 		}
-		if d := (download{f.name(), data}); i < 2 {
+		if i < 2 {
 			set.mods = append(set.mods, d)
 		} else {
 			set.pack = d
 		}
 	}
+	var err error
 	set.options, err = packOptions(set.pack.data, profile)
 	if err != nil {
 		return nil, err
@@ -249,17 +224,4 @@ func removeShaders(game string) error {
 	}
 	os.Remove(filepath.Join(game, "shaderpacks")) // 다른 쉐이더팩이 있으면 남음
 	return nil
-}
-
-func byID(id, ext string) (release, error) {
-	raw, err := get(modrinthAPI + "/v2/version/" + id)
-	if err != nil {
-		return release{}, err
-	}
-	var v release
-	if err := json.Unmarshal(raw, &v); err != nil {
-		return release{}, err
-	}
-	err = v.pick(ext)
-	return v, err
 }

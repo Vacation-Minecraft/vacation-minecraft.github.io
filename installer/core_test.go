@@ -9,7 +9,9 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -29,55 +31,43 @@ func bslZip() []byte {
 // noShaders: BSL 주소만 고장 난 경우
 var noShaders bool
 
+const fabricJSON = `{"id":"fabric-loader-0.20.1-26.4.1","inheritsFrom":"26.4.1","mainClass":"net.fabricmc.loader.impl.launch.knot.KnotClient","arguments":{"jvm":["-DFabricMcEmu= net.minecraft.client.main.Main "]},"libraries":[{"name":"org.ow2.asm:asm:9.10.1","url":"https://maven.fabricmc.net/"},{"name":"net.fabricmc:fabric-loader:0.20.1","url":"https://maven.fabricmc.net/"}]}`
+
+var fabricReply string
+
 func fake(t *testing.T, badHash bool) {
-	noShaders = false
-	jar := []byte("jar-content")
+	noShaders, fabricReply = false, fabricJSON
 	mux := http.NewServeMux()
 	srv := httptest.NewServer(mux)
-	t.Cleanup(srv.Close)
-	sum := sha512.Sum512(jar)
-	h := hex.EncodeToString(sum[:])
-	if badHash {
-		h = strings.Repeat("0", 128)
-	}
-	mux.HandleFunc("/v2/versions/loader/26.4.1", func(w http.ResponseWriter, r *http.Request) {
-		fmt.Fprint(w, `[{"loader":{"version":"9.9-beta","stable":false}},{"loader":{"version":"0.20.1","stable":true}}]`)
-	})
+	real, meta := pins, fabricMeta
+	t.Cleanup(func() { srv.Close(); pins, fabricMeta = real, meta })
+	fabricMeta = srv.URL
 	mux.HandleFunc("/v2/versions/loader/26.4.1/0.20.1/profile/json", func(w http.ResponseWriter, r *http.Request) {
-		fmt.Fprint(w, `{"id":"fabric-loader-0.20.1-26.4.1","inheritsFrom":"26.4.1","mainClass":"net.fabricmc.loader.impl.launch.knot.KnotClient","arguments":{"jvm":["-DFabricMcEmu= net.minecraft.client.main.Main "]},"libraries":[]}`)
-	})
-	mux.HandleFunc("/v2/project/simple-voice-chat/version", func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Query().Get("game_versions") != `["26.4.1"]` || r.URL.Query().Get("loaders") != `["fabric"]` || r.UserAgent() != userAgent {
+		if r.UserAgent() != userAgent {
 			w.WriteHeader(400)
 			return
 		}
-		f := func(n string) string {
-			return fmt.Sprintf(`[{"url":"%s/jar","filename":"%s","primary":true,"hashes":{"sha512":"%s"}}]`, srv.URL, n, h)
-		}
-		fmt.Fprintf(w, `[{"version_type":"beta","date_published":"2026-12-12T00:00:00Z","files":%s},{"version_type":"release","date_published":"2026-10-01T00:00:00Z","files":%s},{"version_type":"release","date_published":"2026-11-20T00:00:00Z","files":%s}]`,
-			f("voicechat-fabric-beta.jar"), f("voicechat-fabric-old.jar"), f("voicechat-fabric-new.jar"))
+		fmt.Fprint(w, fabricReply)
 	})
-	one := func(name string, data []byte, extra string) string {
+	serve := func(name string, data []byte, shader bool) pin {
 		sum := sha512.Sum512(data)
-		mux.HandleFunc("/file/"+name, func(w http.ResponseWriter, r *http.Request) { w.Write(data) })
-		return fmt.Sprintf(`{"version_type":"release","date_published":"2026-12-05T00:00:00Z","files":[{"url":"%s/file/%s","filename":"%s","primary":true,"hashes":{"sha512":"%s"}}]%s}`, srv.URL, name, name, hex.EncodeToString(sum[:]), extra)
-	}
-	reply := func(path, loader, body string) {
-		mux.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
-			if loader != "" && r.URL.Query().Get("loaders") != `["`+loader+`"]` || noShaders {
+		h := hex.EncodeToString(sum[:])
+		if badHash {
+			h = strings.Repeat("0", 128)
+		}
+		mux.HandleFunc("/file/"+name, func(w http.ResponseWriter, r *http.Request) {
+			if shader && noShaders {
 				w.WriteHeader(404)
 				return
 			}
-			fmt.Fprint(w, body)
+			w.Write(data)
 		})
+		return pin{name, name, srv.URL + "/file/" + name, h}
 	}
-	// Iris가 0.9.3을 지정하면 최신인 0.9.4가 있어도 0.9.3을 받아야 함
-	reply("/v2/project/iris/version", "fabric", "["+one("iris-fabric-1.12.3+mc26.4.1.jar", []byte("iris"), `,"dependencies":[{"project_id":"AANobbMI","version_id":"tFcTKXDx","dependency_type":"required"}]`)+"]")
-	reply("/v2/version/tFcTKXDx", "", one("sodium-fabric-0.9.3+mc26.4.1.jar", []byte("sodium"), ""))
-	reply("/v2/project/sodium/version", "fabric", "["+one("sodium-fabric-0.9.4+mc26.4.1.jar", []byte("sodium4"), "")+"]")
-	reply("/v2/project/bsl-shaders/version", "iris", "["+one("BSL_v10.1.8.zip", bslZip(), "")+"]")
-	mux.HandleFunc("/jar", func(w http.ResponseWriter, r *http.Request) { w.Write(jar) })
-	fabricMeta, modrinthAPI, modrinthCDN = srv.URL, srv.URL, srv.URL+"/"
+	pins.voice = serve("voicechat-fabric-new.jar", []byte("jar-content"), false)
+	pins.sodium = serve("sodium-fabric-0.9.3+mc26.4.1.jar", []byte("sodium"), true)
+	pins.iris = serve("iris-fabric-1.12.3+mc26.4.1.jar", []byte("iris"), true)
+	pins.bsl = serve("BSL_v10.1.8.zip", bslZip(), true)
 }
 
 const launcher = `{"profiles":{"abc":{"name":"내 프로필 <1>","type":"custom","unknownField":123456789012345678}},"settings":{"keepLauncherOpen":true},"version":3}`
@@ -159,9 +149,36 @@ func TestFailuresLeaveNothing(t *testing.T) {
 	}
 }
 
-func TestBadFilenameStaysInside(t *testing.T) {
-	if n := (modFile{Filename: `..\..\evil.jar`}).name(); n != "evil.jar" {
-		t.Fatal(n)
+// 옮겨 적다가 빠뜨리거나 다른 파일을 적지 않았는지
+func TestPins(t *testing.T) {
+	for _, p := range []pin{pins.voice, pins.sodium, pins.iris, pins.bsl} {
+		u, err := url.Parse(p.url)
+		if err != nil || !strings.HasPrefix(p.url, "https://cdn.modrinth.com/data/") || path.Base(u.Path) != p.name {
+			t.Errorf("%s: 주소와 파일 이름이 다름 %s", p.name, p.url)
+		}
+		if b, err := hex.DecodeString(p.sha512); err != nil || len(b) != sha512.Size || strings.ToLower(p.sha512) != p.sha512 {
+			t.Errorf("%s: 해시가 이상함", p.name)
+		}
+		if !strings.Contains(p.name, "26.4") && p != pins.bsl {
+			t.Errorf("%s: 게임 버전이 다름", p.name)
+		}
+	}
+}
+
+func TestFabricFromElsewhere(t *testing.T) {
+	fake(t, false)
+	for _, r := range [][2]string{{"asm:9.10.1\",\"url\":\"https://maven.fabricmc.net/", "asm:9.10.1\",\"url\":\"https://evil.example/"}, {"fabric-loader:0.20.1", "fabric-loader:0.20.2"}, {`"inheritsFrom":"26.4.1"`, `"inheritsFrom":"26.3"`}} {
+		fabricReply = strings.Replace(fabricJSON, r[0], r[1], 1)
+		if fabricReply == fabricJSON {
+			t.Fatal("시험이 잘못됨", r[0])
+		}
+		app, _ := setup(t)
+		if _, err := install(app, "", quiet); err == nil {
+			t.Errorf("%s: 설치됨", r[1])
+		}
+		if _, err := os.Stat(filepath.Join(app, folderName)); err == nil {
+			t.Error("실패했는데 폴더가 생김")
+		}
 	}
 }
 

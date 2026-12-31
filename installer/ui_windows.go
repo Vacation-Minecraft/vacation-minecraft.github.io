@@ -44,6 +44,7 @@ var (
 	pBkColor   = gdi32.NewProc("SetBkColor")
 	pFont      = gdi32.NewProc("CreateFontW")
 	pModule    = kernel32.NewProc("GetModuleHandleW")
+	pDLLs      = kernel32.NewProc("SetDefaultDllDirectories")
 	pCommon    = comctl32.NewProc("InitCommonControls")
 )
 
@@ -274,6 +275,10 @@ func proc(h, m, wp, lp uintptr) uintptr {
 
 func main() {
 	runtime.LockOSThread() // 창은 만든 스레드에서만 다룰 수 있음
+	// DLL은 Windows 시스템 폴더에서만 읽음. 다운로드 폴더에 같은 이름의 가짜 DLL이 있어도 쓰지 않음. 다른 DLL을 부르기 전에 해야 함
+	if pDLLs.Find() == nil {
+		pDLLs.Call(0x800) // LOAD_LIBRARY_SEARCH_SYSTEM32
+	}
 	pCommon.Call()
 	inst, _, _ := pModule.Call(0)
 	dpi := uintptr(96)

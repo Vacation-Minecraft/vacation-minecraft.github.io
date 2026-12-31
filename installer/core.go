@@ -12,7 +12,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -26,15 +25,13 @@ const (
 	versionID   = versionName + gameVersion
 	versionName = "vacation-minecraft-voice-"
 	folderName  = ".vacation-minecraft" // %APPDATA% 아래의 전용 게임 폴더
-	voiceMod    = "simple-voice-chat"
-	userAgent   = "Vacation-Minecraft/voice-installer/1.3 (https://vacation-minecraft.github.io)"
+	userAgent   = "Vacation-Minecraft/voice-installer/1.4 (https://vacation-minecraft.github.io)"
 )
 
 // 테스트에서만 바꿔 쓰는 주소
 var (
 	fabricMeta  = "https://meta.fabricmc.net"
-	modrinthAPI = "https://api.modrinth.com"
-	modrinthCDN = "https://cdn.modrinth.com/"
+	fabricMaven = "https://maven.fabricmc.net/"
 )
 
 //go:embed icon.png
@@ -114,13 +111,8 @@ func install(appData, shader string, report step) (shaderErr, err error) {
 		return nil, fmt.Errorf("Fabric 정보를 받지 못했어요: %w", err)
 	}
 
-	report(25, "음성채팅 모드를 찾고 있어요")
-	voice, err := latest(voiceMod, "fabric", ".jar")
-	if err != nil {
-		return nil, err
-	}
 	report(35, "음성채팅 모드를 내려받고 있어요")
-	jar, err := fetchFile(voice.File)
+	voice, err := fetchFile(pins.voice)
 	if err != nil {
 		return nil, err
 	}
@@ -135,7 +127,7 @@ func install(appData, shader string, report step) (shaderErr, err error) {
 	if err := os.MkdirAll(mods, 0o755); err != nil {
 		return nil, err
 	}
-	if err := replaceMod(mods, "voicechat-*.jar", download{voice.File.name(), jar}); err != nil {
+	if err := replaceMod(mods, "voicechat-*.jar", voice); err != nil {
 		return nil, err
 	}
 	if shaders != nil {
@@ -226,124 +218,49 @@ func remove(appData string, report step) error {
 /* ---------- Fabric ---------- */
 
 func fabricProfile() ([]byte, error) {
-	raw, err := get(fabricMeta + "/v2/versions/loader/" + gameVersion)
+	raw, err := get(fabricMeta + "/v2/versions/loader/" + gameVersion + "/" + fabricLoader + "/profile/json")
 	if err != nil {
 		return nil, err
 	}
-	var list []struct {
-		Loader struct {
-			Version string `json:"version"`
-			Stable  bool   `json:"stable"`
-		} `json:"loader"`
-	}
-	if err := json.Unmarshal(raw, &list); err != nil {
+	var p map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &p); err != nil {
 		return nil, err
 	}
-	for _, l := range list {
-		if !l.Loader.Stable {
-			continue
-		}
-		raw, err := get(fabricMeta + "/v2/versions/loader/" + gameVersion + "/" + url.PathEscape(l.Loader.Version) + "/profile/json")
-		if err != nil {
-			return nil, err
-		}
-		var p map[string]json.RawMessage
-		if err := json.Unmarshal(raw, &p); err != nil {
-			return nil, err
-		}
-		if string(p["inheritsFrom"]) != `"`+gameVersion+`"` || p["mainClass"] == nil {
-			return nil, errors.New("예상과 다른 응답")
-		}
-		// 유저가 따로 깐 Fabric과 겹치지 않도록 이름을 바꿉니다.
-		p["id"] = json.RawMessage(`"` + versionID + `"`)
-		return encode(p, "  ")
+	if string(p["inheritsFrom"]) != `"`+gameVersion+`"` || p["mainClass"] == nil {
+		return nil, errors.New("예상과 다른 응답")
 	}
-	return nil, errors.New("안정 버전이 없음")
+	// 런처가 여기 적힌 주소에서 파일을 받으므로, 고정한 로더가 있고 모두 Fabric 공식 주소인지 봅니다.
+	var libs []struct{ Name, URL string }
+	if err := json.Unmarshal(p["libraries"], &libs); err != nil {
+		return nil, err
+	}
+	found := false
+	for _, l := range libs {
+		if l.URL != fabricMaven {
+			return nil, errors.New("모르는 주소")
+		}
+		found = found || l.Name == "net.fabricmc:fabric-loader:"+fabricLoader
+	}
+	if !found {
+		return nil, errors.New("Fabric 버전이 다름")
+	}
+	// 유저가 따로 깐 Fabric과 겹치지 않도록 이름을 바꿉니다.
+	p["id"] = json.RawMessage(`"` + versionID + `"`)
+	return encode(p, "  ")
 }
 
-/* ---------- Modrinth ---------- */
+/* ---------- 모드 파일 ---------- */
 
-type modFile struct {
-	URL      string `json:"url"`
-	Filename string `json:"filename"`
-	Primary  bool   `json:"primary"`
-	Hashes   struct {
-		SHA512 string `json:"sha512"`
-	} `json:"hashes"`
-}
-
-func (m modFile) name() string { return filepath.Base(strings.ReplaceAll(m.Filename, `\`, "/")) }
-
-// pick은 여러 파일 중 대표 파일을 고르고 이름과 해시가 정상인지 봅니다.
-func (v *release) pick(ext string) error {
-	if len(v.Files) == 0 {
-		return errors.New("파일이 없음")
-	}
-	v.File = v.Files[0]
-	for _, c := range v.Files {
-		if c.Primary {
-			v.File = c
-		}
-	}
-	if !strings.HasSuffix(v.File.name(), ext) || len(v.File.Hashes.SHA512) != 128 || !strings.HasPrefix(v.File.URL, modrinthCDN) {
-		return errors.New("예상과 다른 파일")
-	}
-	return nil
-}
-
-type release struct {
-	Type         string    `json:"version_type"`
-	Date         time.Time `json:"date_published"`
-	Files        []modFile `json:"files"`
-	Dependencies []struct {
-		Project string `json:"project_id"`
-		Version string `json:"version_id"`
-		Type    string `json:"dependency_type"`
-	} `json:"dependencies"`
-	File modFile `json:"-"`
-}
-
-var titles = map[string]string{voiceMod: "음성채팅 모드", "iris": "쉐이더 모드(Iris)", "sodium": "쉐이더 모드(Sodium)", "bsl-shaders": "BSL 쉐이더"}
-
-// latest는 서버 버전에 맞는 파일 중 정식판을 먼저, 그 안에서 최신을 고릅니다.
-func latest(project, loader, ext string) (release, error) {
-	q := url.Values{"game_versions": {`["` + gameVersion + `"]`}, "loaders": {`["` + loader + `"]`}}
-	raw, err := get(modrinthAPI + "/v2/project/" + project + "/version?" + q.Encode())
+// fetchFile은 고정해 둔 파일을 받고, 적어 둔 해시와 같은지 확인합니다.
+func fetchFile(p pin) (download, error) {
+	data, err := get(p.url)
 	if err != nil {
-		return release{}, fmt.Errorf("%s 정보를 받지 못했어요: %w", titles[project], err)
+		return download{}, fmt.Errorf("%s 파일을 내려받지 못했어요: %w", p.title, err)
 	}
-	var list []release
-	if err := json.Unmarshal(raw, &list); err != nil {
-		return release{}, err
+	if sum := sha512.Sum512(data); hex.EncodeToString(sum[:]) != p.sha512 {
+		return download{}, userError{"내려받은 " + p.title + " 파일이 원본과 달라 설치를 멈췄어요.\n잠시 뒤 다시 눌러 주세요."}
 	}
-	best := -1
-	for i, v := range list {
-		if len(v.Files) == 0 {
-			continue
-		}
-		if best < 0 || (v.Type == "release") != (list[best].Type == "release") && v.Type == "release" ||
-			(v.Type == "release") == (list[best].Type == "release") && v.Date.After(list[best].Date) {
-			best = i
-		}
-	}
-	if best < 0 {
-		return release{}, userError{"마인크래프트 " + gameVersion + "용 " + titles[project] + " 파일을 찾지 못했어요.\n서버 운영자에게 알려 주세요."}
-	}
-	v := list[best]
-	err = v.pick(ext)
-	return v, err
-}
-
-// fetchFile은 파일을 받고, Modrinth가 알려 준 원본과 같은지 확인합니다.
-func fetchFile(f modFile) ([]byte, error) {
-	data, err := get(f.URL)
-	if err != nil {
-		return nil, fmt.Errorf("%s 파일을 내려받지 못했어요: %w", f.name(), err)
-	}
-	if sum := sha512.Sum512(data); !strings.EqualFold(hex.EncodeToString(sum[:]), f.Hashes.SHA512) {
-		return nil, userError{"내려받은 파일이 원본과 달라 설치를 멈췄어요.\n잠시 뒤 다시 눌러 주세요."}
-	}
-	return data, nil
+	return download{p.name, data}, nil
 }
 
 // replaceMod는 새 모드를 넣고, 같은 모드의 옛 버전을 지웁니다.

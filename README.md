@@ -34,18 +34,20 @@
 먼저 그래픽카드, 메모리, CPU를 읽어 마인크래프트와 BSL 쉐이더를 쓸 수 있는지 알려 줍니다. 읽은 값은 창에만 보이고 어디에도 보내지 않습니다. 판단 기준은 `js/pc.js`와 같아서, 한쪽을 고치면 `installer/specs.go`도 같이 고쳐야 합니다(`installer/testdata/check.mjs`를 돌린 뒤 `go test`).
 
 1. `.minecraft/versions/vacation-minecraft-voice-26.4.1`에 Fabric 실행 정보를 넣습니다.
-2. Modrinth에서 Simple Voice Chat을 받아 SHA-512로 확인한 뒤 `%APPDATA%\.vacation-minecraft\mods`에 넣습니다.
+2. Modrinth에서 Simple Voice Chat을 받아, 설치기에 적어 둔 SHA-512와 같은지 확인한 뒤 `%APPDATA%\.vacation-minecraft\mods`에 넣습니다.
 3. 런처에 `Vacation Minecraft (음성채팅)` 프로필을 추가합니다. 런처 설정은 처음 한 번 `.vacation-backup`으로 복사해 둡니다.
 
 음성채팅 모드의 한국어 번역에 빠진 문장은 `installer/ko_kr.json`에 있고, 작은 리소스팩으로 넣어 켜 둡니다. 게임 언어가 영어면 처음 한 번만 이 프로필의 언어를 한국어로 바꿉니다.
 
 BSL 쉐이더를 골랐다면 Modrinth에서 Iris, Sodium, BSL Shaders도 받아 넣고, 사양에 맞는 품질(HIGH 또는 MEDIUM)로 켜 둡니다. BSL은 재배포가 허락되지 않아 저장소나 exe에 넣지 않고, 설치할 때마다 원래 배포처에서 받습니다. 쉐이더를 받지 못해도 음성채팅 설치는 끝까지 합니다.
 
-기존 월드, 설정, 다른 프로필은 바꾸지 않습니다. 관리자 권한도 쓰지 않습니다.
+설치하는 버전은 `installer/pins.go`에 고정되어 있습니다. 배포처에 새 버전이 올라와도 자동으로 바뀌지 않습니다. 서버의 게임 버전이나 모드를 올릴 때는 이 파일의 주소와 해시를 바꾸고 게임에서 확인한 뒤 설치기를 다시 만들어야 합니다.
+
+기존 월드, 설정, 다른 프로필은 바꾸지 않습니다. 관리자 권한도 쓰지 않습니다. DLL은 Windows 시스템 폴더에서만 읽습니다.
 
 서버에도 Simple Voice Chat 모드가 있어야 하고 UDP 24454 포트가 열려 있어야 음성이 됩니다.
 
-다시 만들기(Linux): `installer/build.sh`
+다시 만들기(Linux): `installer/build.sh`. 같은 소스와 같은 Go 버전(1.27.5)으로 만들면 같은 파일이 나와서, 올려 둔 exe가 소스와 같은지 확인할 수 있습니다.
 
 ## 쓰인 것
 
