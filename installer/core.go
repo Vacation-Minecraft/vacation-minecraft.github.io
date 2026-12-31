@@ -25,7 +25,7 @@ const (
 	versionID   = versionName + gameVersion
 	versionName = "vacation-minecraft-voice-"
 	folderName  = ".vacation-minecraft" // %APPDATA% 아래의 전용 게임 폴더
-	userAgent   = "Vacation-Minecraft/voice-installer/1.4 (https://vacation-minecraft.github.io)"
+	userAgent   = "Vacation-Minecraft/voice-installer/1.5 (https://vacation-minecraft.github.io)"
 )
 
 // 테스트에서만 바꿔 쓰는 주소
@@ -143,6 +143,9 @@ func install(appData, shader string, report step) (shaderErr, err error) {
 	if err := writeKorean(game); err != nil {
 		return nil, err
 	}
+	if err := setServer(game, true); err != nil {
+		return nil, err
+	}
 	vdir := filepath.Join(mc, "versions", versionID)
 	if err := os.MkdirAll(vdir, 0o755); err != nil {
 		return nil, err
@@ -197,6 +200,9 @@ func remove(appData string, report step) error {
 	}
 	report(60, "모드를 지우고 있어요")
 	if err := removeShaders(game); err != nil {
+		return err
+	}
+	if err := setServer(game, false); err != nil {
 		return err
 	}
 	if err := dropVersions(mc, ""); err != nil {

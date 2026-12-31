@@ -191,7 +191,7 @@ func done() {
 		pShow.Call(ui.bar, 0)
 	default:
 		setText(ui.title, "설치가 끝났어요")
-		s := "런처를 열고, 플레이 버튼 왼쪽 목록에서\n‘" + profileName + "’을 골라 플레이를 눌러 주세요.\n"
+		s := "런처에서 ‘" + profileName + "’으로 플레이한 뒤\n멀티플레이에서 ‘" + serverName + "’를 눌러 주세요.\n"
 		switch {
 		case ui.shader && shaderErr != nil:
 			setText(ui.title, "음성채팅만 설치했어요")

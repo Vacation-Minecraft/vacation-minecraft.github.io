@@ -36,6 +36,7 @@
 1. `.minecraft/versions/vacation-minecraft-voice-26.4.1`에 Fabric 실행 정보를 넣습니다.
 2. Modrinth에서 Simple Voice Chat을 받아, 설치기에 적어 둔 SHA-512와 같은지 확인한 뒤 `%APPDATA%\.vacation-minecraft\mods`에 넣습니다.
 3. 런처에 `Vacation Minecraft (음성채팅)` 프로필을 추가합니다. 런처 설정은 처음 한 번 `.vacation-backup`으로 복사해 둡니다.
+4. 게임의 멀티플레이 목록 맨 위에 우리 서버를 넣습니다. 이미 있던 서버는 그대로 둡니다. 주소는 `installer/servers.go`에 있습니다.
 
 음성채팅 모드의 한국어 번역에 빠진 문장은 `installer/ko_kr.json`에 있고, 작은 리소스팩으로 넣어 켜 둡니다. 게임 언어가 영어면 처음 한 번만 이 프로필의 언어를 한국어로 바꿉니다.
 
