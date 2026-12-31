@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://vacation-minecraft.github.io/themes/hanok/og.jpg">
 <link rel="icon" href="img/icon.png">
 <link rel="preload" href="fonts/Galmuri11-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=10">
+<link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body class="asleep">
 <canvas id="world" aria-hidden="true"></canvas>
@@ -48,9 +48,22 @@
         <h3>음성채팅, BSL 쉐이더 설치기</h3>
         <p>내 PC 사양을 확인하고, 버튼 한 번으로 설치해요. 쉐이더는 원할 때만 함께 설치해요.</p>
         <p class="fine">Windows용<span id="size"></span>. 원래 쓰던 마인크래프트 설정과 월드는 건드리지 않아요.</p>
+        <p><b>설치기는 꼭 이 홈페이지에서만 받아 주세요.</b> 다른 곳에서 받은 파일은 실행하지 마세요.</p>
       </div>
       <a id="download" class="stone go" href="downloads/VacationMinecraftVoiceSetup.exe" download>설치기 내려받기</a>
       <figure class="look"><img src="img/bsl.webp" width="1200" height="488" loading="lazy" alt="BSL 쉐이더를 켜고 본 서버의 새해 한옥마을. 눈 쌓인 기와 대문에 그림자가 지고 하늘에 구름이 떠 있다."><figcaption class="fine">BSL 쉐이더를 켜고 본 우리 서버예요.</figcaption></figure>
+      <details class="sheet">
+        <summary>받은 설치기가 진짜인지 확인하는 방법</summary>
+        <div>
+          <p>홈페이지에서 바로 받았다면 하지 않아도 돼요. 다른 곳에서 받아 의심스러울 때만 확인해 주세요.</p>
+          <ol>
+            <li>설치기가 있는 폴더의 빈 곳을 마우스 오른쪽 버튼으로 누르고 <b>터미널에서 열기</b>를 눌러요.</li>
+            <li>이 줄을 붙여 넣고 <kbd>Enter</kbd>를 눌러요.<br><code>Get-FileHash .\VacationMinecraftVoiceSetup.exe</code></li>
+            <li>나온 <b>Hash</b>가 아래 값과 같으면 진짜예요. 대문자와 소문자는 달라도 괜찮아요.<br><code id="sha256">95b73c388ae926e18a1d06983714e6bec47f38daeaf136263b33c892e2250e23</code></li>
+          </ol>
+          <p>값이 다르면 실행하지 말고, 파일을 지운 뒤 이 페이지에서 다시 받아 주세요.</p>
+        </div>
+      </details>
     </article>
 
     <article id="item-invite">

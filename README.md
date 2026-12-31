@@ -48,7 +48,7 @@ BSL 쉐이더를 골랐다면 Modrinth에서 Iris, Sodium, BSL Shaders도 받아
 
 서버에도 Simple Voice Chat 모드가 있어야 하고 UDP 24454 포트가 열려 있어야 음성이 됩니다.
 
-다시 만들기(Linux): `installer/build.sh`. 같은 소스와 같은 Go 버전(1.27.5)으로 만들면 같은 파일이 나와서, 올려 둔 exe가 소스와 같은지 확인할 수 있습니다.
+다시 만들기(Linux): `installer/build.sh`. 홈페이지의 파일 지문(SHA-256)도 함께 바뀌므로 `index.html`까지 커밋해야 합니다. 같은 소스와 같은 Go 버전(1.27.5)으로 만들면 같은 파일이 나와서, 올려 둔 exe가 소스와 같은지 확인할 수 있습니다.
 
 ## 쓰인 것
 
