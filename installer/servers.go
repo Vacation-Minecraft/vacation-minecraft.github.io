@@ -12,7 +12,7 @@ import (
 
 // 주소가 바뀌면 여기를 고치고 예전 주소를 serverOld에 옮긴 뒤 설치기를 다시 만듭니다.
 const (
-	serverName = "새해 방학 마인크래프트"
+	serverName = "새해 마인크래프트"
 	serverAddr = "vacmc.duckdns.org:28417"
 )
 
