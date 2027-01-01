@@ -65,6 +65,7 @@ func fake(t *testing.T, badHash bool) {
 		return pin{name, name, srv.URL + "/file/" + name, h}
 	}
 	pins.voice = serve("voicechat-fabric-new.jar", []byte("jar-content"), false)
+	pins.fabricAPI = serve("fabric-api-new.jar", []byte("api"), false)
 	pins.sodium = serve("sodium-fabric-0.9.3+mc26.4.1.jar", []byte("sodium"), true)
 	pins.iris = serve("iris-fabric-1.12.3+mc26.4.1.jar", []byte("iris"), true)
 	pins.bsl = serve("BSL_v10.1.8.zip", bslZip(), true)
@@ -92,7 +93,7 @@ func TestInstallTwiceThenRemove(t *testing.T) {
 		}
 	}
 	jars, _ := filepath.Glob(filepath.Join(game, "mods", "*"))
-	if len(jars) != 1 || filepath.Base(jars[0]) != "voicechat-fabric-new.jar" {
+	if names(filepath.Join(game, "mods")) != "fabric-api-new.jar "+hanbokName+" "+guideName+" voicechat-fabric-new.jar" {
 		t.Fatalf("mods: %v", jars)
 	}
 	var top struct {
@@ -151,7 +152,7 @@ func TestFailuresLeaveNothing(t *testing.T) {
 
 // 옮겨 적다가 빠뜨리거나 다른 파일을 적지 않았는지
 func TestPins(t *testing.T) {
-	for _, p := range []pin{pins.voice, pins.sodium, pins.iris, pins.bsl} {
+	for _, p := range []pin{pins.voice, pins.fabricAPI, pins.sodium, pins.iris, pins.bsl} {
 		u, err := url.Parse(p.url)
 		if err != nil || !strings.HasPrefix(p.url, "https://cdn.modrinth.com/data/") || path.Base(u.Path) != p.name {
 			t.Errorf("%s: 주소와 파일 이름이 다름 %s", p.name, p.url)
@@ -208,7 +209,7 @@ func TestShaders(t *testing.T) {
 	if warn, err := install(app, "HIGH", quiet); warn != nil || err != nil {
 		t.Fatal(warn, err)
 	}
-	if n := names(filepath.Join(game, "mods")); n != "iris-fabric-1.12.3+mc26.4.1.jar other.jar sodium-fabric-0.9.3+mc26.4.1.jar voicechat-fabric-new.jar" {
+	if n := names(filepath.Join(game, "mods")); n != "fabric-api-new.jar "+hanbokName+" iris-fabric-1.12.3+mc26.4.1.jar other.jar sodium-fabric-0.9.3+mc26.4.1.jar "+guideName+" voicechat-fabric-new.jar" {
 		t.Fatal(n)
 	}
 	if s := read(t, game, "shaderpacks", "BSL_v10.1.8.zip.txt"); s != "AO=true\nFXAA=true\nLIGHT_SHAFT=2\nSHADOW=true\nshadowMapResolution=3072\n" {
@@ -256,7 +257,7 @@ func TestShaderFailureKeepsVoice(t *testing.T) {
 	if err != nil || warn == nil {
 		t.Fatal(warn, err)
 	}
-	if n := names(filepath.Join(app, folderName, "mods")); n != "voicechat-fabric-new.jar" {
+	if n := names(filepath.Join(app, folderName, "mods")); n != "fabric-api-new.jar "+hanbokName+" "+guideName+" voicechat-fabric-new.jar" {
 		t.Fatal(n)
 	}
 	if !strings.Contains(read(t, mc, "launcher_profiles.json"), profileKey) {
@@ -324,7 +325,7 @@ func TestUpgradeFrom263(t *testing.T) {
 	if _, err := install(app, "", quiet); err != nil {
 		t.Fatal(err)
 	}
-	if n := names(filepath.Join(game, "mods")); n != "other.jar voicechat-fabric-new.jar" {
+	if n := names(filepath.Join(game, "mods")); n != "fabric-api-new.jar "+hanbokName+" other.jar "+guideName+" voicechat-fabric-new.jar" {
 		t.Fatal(n)
 	}
 	if n := names(filepath.Join(mc, "versions")); n != "26.3 "+versionID {
@@ -348,5 +349,64 @@ func TestReal(t *testing.T) {
 	os.WriteFile(filepath.Join(app, ".minecraft", "launcher_profiles.json"), []byte(launcher), 0o644)
 	if warn, err := install(app, "HIGH", quiet); warn != nil || err != nil {
 		t.Fatal(warn, err)
+	}
+}
+
+// 손으로 넣은 예전 한복 파일은 이름이 달라도 지우고, 남의 모드와 설정은 그대로 둡니다.
+func TestOldHanbokFiles(t *testing.T) {
+	fake(t, false)
+	app, _ := setup(t)
+	game := filepath.Join(app, folderName)
+	mods := filepath.Join(game, "mods")
+	os.MkdirAll(filepath.Join(mods, "hanbok-folder.jar"), 0o755)
+	os.MkdirAll(filepath.Join(game, "config"), 0o755)
+	jar := func(name, id string) {
+		var b bytes.Buffer
+		z := zip.NewWriter(&b)
+		w, _ := z.Create("fabric.mod.json")
+		fmt.Fprintf(w, `{"schemaVersion":1,"id":%q,"version":"1.0.1"}`, id)
+		z.Close()
+		os.WriteFile(filepath.Join(mods, name), b.Bytes(), 0o644)
+	}
+	for _, n := range []string{"hanbok-1.0.0.jar", "hanbok-1.0.1 (1).jar", "hanbok-1.0.1.jar.old", "내 한복.jar", hanbokName} {
+		jar(n, "hanbok")
+	}
+	jar("vacation-guide-0.9.jar", "vacation_guide")
+	jar("hanbok-addon.jar", "someone_else")
+	os.WriteFile(filepath.Join(mods, "hanbok-broken.jar"), []byte("zip이 아님"), 0o644)
+	os.WriteFile(filepath.Join(game, "options.txt"), []byte("key_key.hanbok.open:key.keyboard.j\n"), 0o644)
+	os.WriteFile(filepath.Join(game, "config", "other.json"), []byte("{}"), 0o644)
+	for i := 0; i < 2; i++ {
+		if _, err := install(app, "", quiet); err != nil {
+			t.Fatal(err)
+		}
+		if n := names(mods); n != "fabric-api-new.jar "+hanbokName+" hanbok-addon.jar hanbok-broken.jar hanbok-folder.jar "+guideName+" voicechat-fabric-new.jar" {
+			t.Fatal(n)
+		}
+	}
+	if read(t, mods, hanbokName) != string(hanbokJar) || read(t, mods, guideName) != string(guideJar) {
+		t.Fatal("파일 내용이 다름")
+	}
+	if !strings.Contains(read(t, game, "options.txt"), "key_key.hanbok.open:key.keyboard.j") || read(t, game, "config", "other.json") != "{}" {
+		t.Fatal("설정이 바뀜")
+	}
+}
+
+// exe 안의 파일이 이름과 같은 모드, 같은 버전인지
+func TestOurJars(t *testing.T) {
+	for _, m := range ours {
+		p := filepath.Join(t.TempDir(), m.file.name)
+		os.WriteFile(p, m.file.data, 0o644)
+		z, err := zip.OpenReader(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		f, _ := z.Open("fabric.mod.json")
+		var v struct{ ID, Version string }
+		json.NewDecoder(f).Decode(&v)
+		z.Close()
+		if v.ID != m.id || !strings.HasSuffix(m.file.name, "-"+v.Version+".jar") {
+			t.Errorf("%s: %+v", m.file.name, v)
+		}
 	}
 }

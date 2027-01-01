@@ -15,7 +15,7 @@
 <rect x="124" y="208" width="94" height="34" fill="#0a5ca8" stroke="#fff" stroke-width="2" rx="0"/>
 <text x="171" y="231" font-size="16" fill="#fff" font-weight="700" text-anchor="middle">실행 안 함</text>
 <text x="262" y="100" font-size="12" fill="#fff" font-weight="400" text-anchor="start">앱: VacationMinecraft</text>
-<text x="262" y="117" font-size="12" fill="#fff" font-weight="400" text-anchor="start">VoiceSetup.exe</text>
+<text x="262" y="117" font-size="12" fill="#fff" font-weight="400" text-anchor="start">ModeSetup.exe</text>
 <text x="262" y="144" font-size="12" fill="#fff" font-weight="400" text-anchor="start">게시자: 알 수 없는 게시자</text>
 <rect x="262" y="208" width="84" height="34" fill="#0a5ca8" stroke="#fff" stroke-width="2" rx="0"/>
 <text x="304" y="231" font-size="16" fill="#fff" font-weight="700" text-anchor="middle">실행</text>

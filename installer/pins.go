@@ -8,11 +8,16 @@ const fabricLoader = "0.20.1"
 
 type pin struct{ title, name, url, sha512 string }
 
-var pins = struct{ voice, sodium, iris, bsl pin }{
+var pins = struct{ voice, fabricAPI, sodium, iris, bsl pin }{
 	voice: pin{
 		"음성채팅 모드", "voicechat-fabric-2.6.28+26.4.1.jar",
 		"https://cdn.modrinth.com/data/9eGKb6K1/versions/yAnufIxa/voicechat-fabric-2.6.28%2B26.4.1.jar",
 		"9abed9c7875b636b2d5876b2dd858037364cf55c85f1ef937e23596f582c0aa19f8f8cbe76923b594d52ce447547d79886846451ac4fc3e21ac450389d3ca1ac",
+	},
+	fabricAPI: pin{
+		"Fabric API", "fabric-api-0.170.1+26.4.1.jar",
+		"https://cdn.modrinth.com/data/P7dR8mSH/versions/PBs6hru1/fabric-api-0.170.1%2B26.4.1.jar",
+		"376b56e67cd1fba6d07580b5fe905e7a8ae9b624aa19ea5014cee05e077c72153f50a03b6c23dc8f3f28069c86418260149201a787eb21a7aed4c07852d0f5f4",
 	},
 	sodium: pin{
 		"쉐이더 모드(Sodium)", "sodium-fabric-0.9.4+mc26.4.jar",

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Vacation Minecraft</title>
-<meta name="claude:search" content="블록으로 지은 3D 한옥거리 홈페이지. 눈을 뜨면 한복 입은 빨간 양이 앞에 있고, 양을 따라 눈 내린 거리를 걸어가면 상자에서 음성채팅 설치기와 디스코드 초대장을 받을 수 있습니다.">
+<meta name="claude:search" content="블록으로 지은 3D 한옥거리 홈페이지. 눈을 뜨면 한복 입은 빨간 양이 앞에 있고, 양을 따라 눈 내린 거리를 걸어가면 상자에서 모드 설치기와 디스코드 초대장을 받을 수 있습니다.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="빨간 양을 따라 한옥거리를 걸어가면, 상자 안에 음성채팅과 쉐이더 설치기, 디스코드 초대장이 있어요.">
+<meta name="description" content="빨간 양을 따라 한옥거리를 걸어가면, 상자 안에 모드와 쉐이더 설치기, 디스코드 초대장이 있어요.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0d0809">
 <meta property="og:title" content="Vacation Minecraft">
@@ -52,12 +52,12 @@
     <article id="item-voice">
       <canvas class="icon" data-icon="horn" width="16" height="16" aria-hidden="true"></canvas>
       <div>
-        <h3>음성채팅, BSL 쉐이더 설치기</h3>
+        <h3>음성채팅, 한복, BSL 쉐이더 설치기</h3>
         <p>내 PC 사양을 확인하고, 버튼 한 번으로 설치해요. 쉐이더는 원할 때만 함께 설치해요.</p>
         <p class="fine">Windows용<span id="size"></span>. 원래 쓰던 마인크래프트 설정과 월드는 건드리지 않아요.</p>
         <p><b>설치기는 꼭 이 홈페이지에서만 받아 주세요.</b> 다른 곳에서 받은 파일은 실행하지 마세요.</p>
       </div>
-      <a id="download" class="stone go" href="downloads/VacationMinecraftVoiceSetup.exe" download>설치기 내려받기</a>
+      <a id="download" class="stone go" href="downloads/VacationMinecraftModeSetup.exe" download>설치기 내려받기</a>
       <figure class="look"><img src="img/bsl.webp" width="1200" height="488" loading="lazy" alt="BSL 쉐이더를 켜고 본 서버의 새해 한옥마을. 눈 쌓인 기와 대문에 그림자가 지고 하늘에 구름이 떠 있다."><figcaption class="fine">BSL 쉐이더를 켜고 본 우리 서버예요.</figcaption></figure>
       <details class="sheet">
         <summary>받은 설치기가 진짜인지 확인하는 방법</summary>
@@ -65,8 +65,8 @@
           <p>홈페이지에서 바로 받았다면 하지 않아도 돼요. 다른 곳에서 받아 의심스러울 때만 확인해 주세요.</p>
           <ol>
             <li>설치기가 있는 폴더의 빈 곳을 마우스 오른쪽 버튼으로 누르고 <b>터미널에서 열기</b>를 눌러요.</li>
-            <li>이 줄을 붙여 넣고 <kbd>Enter</kbd>를 눌러요.<br><code>Get-FileHash .\VacationMinecraftVoiceSetup.exe</code></li>
-            <li>나온 <b>Hash</b>가 아래 값과 같으면 진짜예요. 대문자와 소문자는 달라도 괜찮아요.<br><code id="sha256">95b73c388ae926e18a1d06983714e6bec47f38daeaf136263b33c892e2250e23</code></li>
+            <li>이 줄을 붙여 넣고 <kbd>Enter</kbd>를 눌러요.<br><code>Get-FileHash .\VacationMinecraftModeSetup.exe</code></li>
+            <li>나온 <b>Hash</b>가 아래 값과 같으면 진짜예요. 대문자와 소문자는 달라도 괜찮아요.<br><code id="sha256">8e1c302076a08dae4635c69c61bb37d1507a556fca6fb55c592e73def75b5e73</code></li>
           </ol>
           <p>값이 다르면 실행하지 말고, 파일을 지운 뒤 이 페이지에서 다시 받아 주세요.</p>
         </div>
@@ -108,15 +108,15 @@
       <canvas class="icon" data-icon="book" width="16" height="16" aria-hidden="true"></canvas>
       <div>
         <h3>설명서</h3>
-        <p>설치하고 접속하는 방법이에요. 음성채팅이나 쉐이더 없이도 게임은 할 수 있어요. 그때는 런처에서 <b>26.4.1</b> 버전을 골라 주세요.</p>
+        <p>설치하고 접속하는 방법이에요. 서버에 들어오려면 <b>한복 모드</b>가 필요해요. 설치기가 음성채팅과 함께 넣어 줘요. 예전에 설치했다면 새 설치기를 받아 한 번 더 실행해 주세요.</p>
       </div>
       <button id="read" class="stone" type="button" aria-expanded="false" aria-controls="guide">설명서 펼치기</button>
       <div id="guide" hidden>
         <ol>
           <li>위의 <b>설치기 내려받기</b>를 누르고, 브라우저 오른쪽 위에 뜨는 목록에서 <b>파일 열기</b>를 눌러요. 그 전에 마인크래프트 런처가 켜져 있으면 꺼 주세요.
-            <img src="img/guide/1-download.svg" width="480" height="270" loading="lazy" alt="브라우저의 다운로드 목록에서 VacationMinecraftVoiceSetup.exe 아래 파일 열기를 누르는 예시"></li>
+            <img src="img/guide/1-download.svg?v=2" width="480" height="270" loading="lazy" alt="브라우저의 다운로드 목록에서 VacationMinecraftModeSetup.exe 아래 파일 열기를 누르는 예시"></li>
           <li>“Windows의 PC 보호” 창이 뜨면 <b>추가 정보</b>를 누르고 <b>실행</b>을 눌러요. 개인이 만든 프로그램이라 뜨는 안내예요. 창이 안 뜨면 다음으로 넘어가요.
-            <img src="img/guide/2-protect.svg" width="480" height="270" loading="lazy" alt="파란 경고 창에서 추가 정보를 누른 다음 왼쪽 아래 실행을 누르는 예시"></li>
+            <img src="img/guide/2-protect.svg?v=2" width="480" height="270" loading="lazy" alt="파란 경고 창에서 추가 정보를 누른 다음 왼쪽 아래 실행을 누르는 예시"></li>
           <li>설치기가 내 PC 사양을 확인해요. <b>BSL 쉐이더</b>도 쓰고 싶으면 체크해 두고, 아니면 체크를 꺼요. <b>설치하기</b>를 누르고 “설치가 끝났어요”가 나올 때까지 기다려요.
             <img src="img/guide/3-install.svg?v=2" width="480" height="270" loading="lazy" alt="설치기 창에서 BSL 쉐이더를 설치할지 체크하고, 왼쪽 아래 설치하기 버튼을 누르는 예시"></li>
           <li>마인크래프트 런처를 열고 플레이 버튼 왼쪽 목록을 눌러 <b>Vacation Minecraft (음성채팅)</b>을 고른 뒤 <b>플레이</b>를 눌러요.
@@ -127,7 +127,7 @@
             <img src="img/guide/6-voice.svg" width="480" height="270" loading="lazy" alt="키보드에서 V 키를 누르면 음성채팅 마이크 설정이 열리는 예시"></li>
         </ol>
         <p class="fine">그림은 이해를 돕는 예시라서 실제 화면과 조금 다를 수 있어요. 빨간 번호 순서대로 누르면 돼요.</p>
-        <p><b>Mac이나 Linux</b>를 쓴다면 서버에 들어오는 방법을 <b>관리자에게 문의</b>해 주세요. 음성채팅은 <a href="https://fabricmc.net/use/installer/">Fabric</a>을 26.4.1 버전으로 설치하고, <a href="https://modrinth.com/plugin/simple-voice-chat/versions">Simple Voice Chat</a> 모드 파일을 mods 폴더에 넣으면 쓸 수 있어요.</p>
+        <p><b>Mac이나 Linux</b>를 쓴다면 <a href="https://fabricmc.net/use/installer/">Fabric</a>을 26.4.1 버전으로 설치하고, 다음 파일 네 개를 mods 폴더에 넣어 주세요. <a href="downloads/hanbok-2.0.0.jar" download>한복 모드</a>, <a href="downloads/vacation-guide-1.0.0.jar" download>사용법 모드</a>, <a href="https://modrinth.com/mod/fabric-api/version/0.170.1+26.4.1">Fabric API</a>, <a href="https://modrinth.com/plugin/simple-voice-chat/versions">Simple Voice Chat</a>이에요. 서버 주소는 <b>관리자에게 문의</b>해 주세요.</p>
         <p>지우고 싶을 때는 설치기를 다시 실행해 <b>지우기</b>를 누르면 돼요.</p>
       </div>
     </article>

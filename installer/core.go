@@ -1,4 +1,4 @@
-// 설치 과정: Fabric 프로필과 Simple Voice Chat 모드, 고르면 BSL 쉐이더까지 별도 폴더에 준비합니다.
+// 설치 과정: Fabric 프로필과 Simple Voice Chat, 한복과 사용법 모드, 고르면 BSL 쉐이더까지 별도 폴더에 준비합니다.
 package main
 
 import (
@@ -25,7 +25,7 @@ const (
 	versionID   = versionName + gameVersion
 	versionName = "vacation-minecraft-voice-"
 	folderName  = ".vacation-minecraft" // %APPDATA% 아래의 전용 게임 폴더
-	userAgent   = "Vacation-Minecraft/voice-installer/1.5 (https://vacation-minecraft.github.io)"
+	userAgent   = "Vacation-Minecraft/voice-installer/1.7 (https://vacation-minecraft.github.io)"
 )
 
 // 테스트에서만 바꿔 쓰는 주소
@@ -116,6 +116,11 @@ func install(appData, shader string, report step) (shaderErr, err error) {
 	if err != nil {
 		return nil, err
 	}
+	report(50, "한복 모드를 준비하고 있어요")
+	api, err := fetchFile(pins.fabricAPI)
+	if err != nil {
+		return nil, err
+	}
 	var shaders *shaderSet
 	if shader != "" {
 		shaders, shaderErr = fetchShaders(shader, report)
@@ -128,6 +133,12 @@ func install(appData, shader string, report step) (shaderErr, err error) {
 		return nil, err
 	}
 	if err := replaceMod(mods, "voicechat-*.jar", voice); err != nil {
+		return nil, err
+	}
+	if err := replaceMod(mods, "fabric-api-*.jar", api); err != nil {
+		return nil, err
+	}
+	if err := putOurs(mods); err != nil {
 		return nil, err
 	}
 	if shaders != nil {
@@ -272,13 +283,13 @@ func fetchFile(p pin) (download, error) {
 // replaceMod는 새 모드를 넣고, 같은 모드의 옛 버전을 지웁니다.
 func replaceMod(mods, pattern string, f download) error {
 	old, _ := filepath.Glob(filepath.Join(mods, pattern))
-	if err := writeFile(filepath.Join(mods, f.name), f.data); err != nil {
+	if err := writeMod(filepath.Join(mods, f.name), f.data); err != nil {
 		return err
 	}
 	for _, p := range old {
 		if filepath.Base(p) != f.name {
 			if err := os.Remove(p); err != nil {
-				return err
+				return userError{gameOpen}
 			}
 		}
 	}

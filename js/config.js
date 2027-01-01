@@ -16,6 +16,6 @@ export const CONFIG = {
   openAt: '2027-01-02T20:00:00+09:00',
 
   // 설치기 파일
-  installer: 'downloads/VacationMinecraftVoiceSetup.exe',
-  installerSize: '7.3MB',
+  installer: 'downloads/VacationMinecraftModeSetup.exe',
+  installerSize: '8.9MB',
 };

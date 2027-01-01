@@ -106,7 +106,7 @@ function install(profile, mac) {
   const li = (...kids) => el('li', {}, ...kids), key = t => el('kbd', { textContent: t });
   return [el('ol', {},
     mac ? li('아래 설명서를 보고 ', b('Fabric'), '을 먼저 설치해요. 게임이 켜져 있으면 꺼 주세요.')
-      : li('위에 있는 ', b('음성채팅 설치기'), '를 먼저 실행해요. 이미 했다면 넘어가요. 게임이 켜져 있으면 꺼 주세요.'),
+      : li('위에 있는 ', b('설치기'), '를 먼저 실행해요. 이미 했다면 넘어가요. 게임이 켜져 있으면 꺼 주세요.'),
     li('버튼 3개를 하나씩 눌러 파일을 모두 받아요. 브라우저가 물어보면 ', b('유지'), '나 ', b('저장'), '을 눌러요.', ...downloads(),
       shot('shader-1-files', '다운로드 폴더에 sodium, iris로 시작하는 JAR 파일과 BSL로 시작하는 ZIP 파일이 있는 예시')),
     mac ? li('Finder에서 ', key('Shift'), ' + ', key('Command'), ' + ', key('G'), '를 누르고, 아래 주소를 붙여 넣어 마인크래프트 폴더를 열어요.', copyBox('~/Library/Application Support/minecraft'))

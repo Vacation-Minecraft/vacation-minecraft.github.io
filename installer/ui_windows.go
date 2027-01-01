@@ -131,7 +131,7 @@ func start(removing bool) {
 		setText(ui.text, "마인크래프트 런처가 켜져 있어요.\n런처를 닫고 다시 눌러 주세요.")
 		return
 	}
-	if removing && !ask("음성채팅 모드와 BSL 쉐이더, 프로필을 지울까요?\n스크린샷 같은 개인 파일은 남겨 둬요.", mbYesNo|mbQuestion) {
+	if removing && !ask("음성채팅, 한복, 사용법 모드와 BSL 쉐이더, 프로필을 지울까요?\n스크린샷 같은 개인 파일은 남겨 둬요.", mbYesNo|mbQuestion) {
 		return
 	}
 	ui.busy, ui.removing = true, removing
@@ -186,7 +186,7 @@ func done() {
 		setText(ui.text, "인터넷 연결을 확인하고 다시 눌러 주세요.\n계속 안 되면 이 창을 찍어 운영자에게 보내 주세요.\n"+err.Error())
 	case ui.removing:
 		setText(ui.title, "지웠어요")
-		setText(ui.text, "음성채팅 모드와 쉐이더, 프로필을 지웠어요.\n원래 쓰던 마인크래프트는 그대로예요.")
+		setText(ui.text, "음성채팅, 한복, 사용법 모드와 쉐이더, 프로필을 지웠어요.\n원래 쓰던 마인크래프트는 그대로예요.")
 		setText(ui.install, "설치하기")
 		pShow.Call(ui.bar, 0)
 	default:
@@ -194,12 +194,12 @@ func done() {
 		s := "런처에서 ‘" + profileName + "’으로 플레이한 뒤\n멀티플레이에서 ‘" + serverName + "’를 눌러 주세요.\n"
 		switch {
 		case ui.shader && shaderErr != nil:
-			setText(ui.title, "음성채팅만 설치했어요")
-			s = "BSL 쉐이더는 받지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.\n음성채팅은 바로 쓸 수 있어요.\n" + strings.SplitN(shaderErr.Error(), "\n", 2)[0]
+			setText(ui.title, "쉐이더만 빼고 설치했어요")
+			s = "BSL 쉐이더는 받지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.\n음성채팅과 한복은 바로 쓸 수 있어요.\n" + strings.SplitN(shaderErr.Error(), "\n", 2)[0]
 		case ui.shader:
-			s += "쉐이더는 바로 켜져 있어요. K 키로 끄고 켤 수 있어요.\nV 키를 누르면 마이크 설정이 열려요."
+			s += "쉐이더는 바로 켜져 있어요. K 키로 끄고 켤 수 있어요.\nV 키는 마이크 설정, H 키는 한복, U 키는 사용법이에요."
 		default:
-			s += "게임 안에서 V 키를 누르면 마이크 설정이 열려요."
+			s += "게임 안에서 V 키는 마이크 설정, H 키는 한복, U 키는 사용법이에요."
 		}
 		setText(ui.text, s)
 		setText(ui.install, "다시 설치하기")
@@ -315,7 +315,7 @@ func main() {
 	ui.specs = child("STATIC", "", 0, 24, 58, 452, 44, 0, normal)
 	ui.verdict = child("STATIC", "", 0, 24, 108, 452, 70, 0, normal)
 	const checkBox = 3 // BS_AUTOCHECKBOX
-	ui.voice = child("BUTTON", "음성채팅 모드 (가까이 있는 사람과 목소리로 이야기해요)", checkBox, 24, 190, 452, 26, 0, normal)
+	ui.voice = child("BUTTON", "음성채팅과 한복 모드 (서버에 들어오려면 꼭 필요해요)", checkBox, 24, 190, 452, 26, 0, normal)
 	pSend.Call(ui.voice, bmSetCheck, 1, 0)
 	enable(ui.voice, false)
 	ui.bsl = child("BUTTON", "BSL 쉐이더도 설치할까요? (빛과 그림자가 예뻐져요)", wsTabstop|checkBox, 24, 218, 452, 26, idShader, normal)
