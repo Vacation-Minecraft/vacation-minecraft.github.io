@@ -1,4 +1,4 @@
-import { CONFIG } from './config.js?v=12';
+import { CONFIG } from './config.js?v=13';
 import { drawIcon } from './icons.js?v=8';
 import { checkPc } from './pc.js?v=10'; // pc.js를 고치면 이 숫자도 올려 주세요
 
@@ -14,18 +14,24 @@ let world = null; // 테마가 만든 3D 장면. 만들지 못하면 null로 두
 /* ---------- 상자 안 ---------- */
 document.querySelectorAll('.icon').forEach(c => drawIcon(c, c.dataset.icon));
 const slots = document.querySelector('.slots');
+const openAt = Date.parse(CONFIG.openAt) || 0;
+let soon = !!$('soon') && Date.now() < openAt; // 서버를 열기 전이면 초대장만 보여 줌
 // 휴대폰에서는 게임을 할 수 없으니 디스코드 초대장과 'PC에서 열어 주세요' 안내만 보여 줌
 if (phone && $('phone-note')) { $('phone-note').hidden = false; for (const id of ['voice', 'pc', 'book']) $(`item-${id}`).hidden = true; }
-const ITEMS = phone ? { 13: ['letter', 'invite'] } : { 10: ['horn', 'voice'], 12: ['letter', 'invite'], 14: ['pc', 'pc'], 16: ['book', 'book'] };
-for (let i = 0; i < 27; i++) {
-  const cell = document.createElement('div'), item = ITEMS[i];
-  if (item && $(`item-${item[1]}`)) {
-    const c = document.createElement('canvas'); drawIcon(c, item[0]);
-    cell.className = 'full'; cell.append(c);
-    cell.onclick = () => { const a = $(`item-${item[1]}`); a.scrollIntoView({ block: 'center' }); a.classList.add('lit'); setTimeout(() => a.classList.remove('lit'), 900); a.querySelector('.stone').focus(); };
+function fillSlots() {
+  slots.replaceChildren();
+  const ITEMS = phone || soon ? { 13: ['letter', 'invite'] } : { 10: ['horn', 'voice'], 12: ['letter', 'invite'], 14: ['pc', 'pc'], 16: ['book', 'book'] };
+  for (let i = 0; i < 27; i++) {
+    const cell = document.createElement('div'), item = ITEMS[i];
+    if (item && $(`item-${item[1]}`)) {
+      const c = document.createElement('canvas'); drawIcon(c, item[0]);
+      cell.className = 'full'; cell.append(c);
+      cell.onclick = () => { const a = $(`item-${item[1]}`); a.scrollIntoView({ block: 'center' }); a.classList.add('lit'); setTimeout(() => a.classList.remove('lit'), 900); a.querySelector('.stone').focus(); };
+    }
+    slots.append(cell);
   }
-  slots.append(cell);
 }
+fillSlots();
 $('download').href = CONFIG.installer;
 $('size').textContent = `, ${CONFIG.installerSize}`;
 const invite = $('invite');
@@ -33,6 +39,20 @@ if (/^https:\/\/(discord\.gg|discord\.com\/invite)\//.test(CONFIG.discordInvite)
 else { invite.setAttribute('aria-disabled', 'true'); invite.textContent = '초대장 준비 중'; }
 if ($('check')) $('check').onclick = () => { const open = $('pc').hidden; if (open) checkPc($('pc')); $('pc').hidden = !open; $('check').textContent = open ? '결과 닫기' : '내 PC 확인하기'; $('check').setAttribute('aria-expanded', open); }; // 예전 index.html이 남아 있으면 버튼이 없을 수 있음
 $('read').onclick = () => { const open = $('guide').hidden; $('guide').hidden = !open; $('read').textContent = open ? '설명서 덮기' : '설명서 펼치기'; $('read').setAttribute('aria-expanded', open); };
+
+/* ---------- 서버 여는 시각 ---------- */
+if (soon) {
+  $('soon-when').textContent = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'long', hour: 'numeric', ...(openAt % 3600000 ? { minute: 'numeric' } : {}) }).format(openAt);
+  const tick = () => {
+    const s = Math.ceil((openAt - Date.now()) / 1000);
+    soon = s > 0;
+    $('soon').hidden = !soon; $('chest').classList.toggle('closed', soon);
+    if (!soon) { clearInterval(timer); fillSlots(); return; }
+    const d = Math.floor(s / 86400), h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60;
+    $('soon-left').textContent = `${d ? `${d}일 ` : ''}${d || h ? `${h}시간 ` : ''}${d || h || m ? `${m}분 ` : ''}${s % 60}초 남았어요`;
+  };
+  const timer = setInterval(tick, 1000); tick();
+}
 
 function showChest() { $('talk').hidden = $('hint').hidden = $('bar').hidden = true; $('chest').hidden = false; $('chest-title').focus({ preventScroll: true }); }
 $('close').onclick = () => { $('chest').hidden = true; if (world) world.closeChest(); else say('또 필요하면 언제든 열어 봐.', '상자 열기', showChest); };

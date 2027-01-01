@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://vacation-minecraft.github.io/themes/hanok/og.jpg">
 <link rel="icon" href="img/icon.png">
 <link rel="preload" href="fonts/Galmuri11-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=11">
+<link rel="stylesheet" href="css/style.css?v=12">
 </head>
 <body class="asleep">
 <canvas id="world" aria-hidden="true"></canvas>
@@ -39,6 +39,13 @@
   <div class="panel">
     <div class="head"><h2 id="chest-title" tabindex="-1">새해 상자</h2><button id="close" class="stone small" type="button">상자 닫기</button></div>
     <div class="slots" aria-hidden="true"></div>
+
+    <section id="soon" class="soon" hidden>
+      <p class="big">COMING SOON</p>
+      <p><b id="soon-when"></b>에 서버가 열려요!</p>
+      <p id="soon-left" class="left" role="timer"></p>
+      <p class="fine">설치기와 설명서는 그 시각에 이 상자에 나타나요. 먼저 디스코드에 들어와서 기다려 주세요.</p>
+    </section>
 
     <p id="phone-note" class="note" hidden><b>게임 설치는 PC에서 해 주세요.</b> 컴퓨터로 <b>vacation-minecraft.github.io</b> 를 열면 내 PC 사양을 확인하고 설치기를 받을 수 있어요.</p>
 
@@ -144,6 +151,6 @@ window.freshen = function () {
 addEventListener('error', function (e) { if (!window.started && (e.message || e.target.tagName === 'SCRIPT')) window.freshen(); }, true);
 </script>
 <!-- css나 js를 고치면 v 숫자를 올려 주세요. 방문자 브라우저에 예전 파일이 섞이지 않습니다. -->
-<script type="module" src="js/main.js?v=19"></script>
+<script type="module" src="js/main.js?v=20"></script>
 </body>
 </html>
