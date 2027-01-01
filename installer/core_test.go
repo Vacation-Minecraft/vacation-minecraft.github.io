@@ -371,7 +371,9 @@ func TestOldHanbokFiles(t *testing.T) {
 	for _, n := range []string{"hanbok-1.0.0.jar", "hanbok-1.0.1 (1).jar", "hanbok-1.0.1.jar.old", "내 한복.jar", hanbokName} {
 		jar(n, "hanbok")
 	}
-	jar("vacation-guide-0.9.jar", "vacation_guide")
+	for _, n := range []string{"vacation-guide-1.0.0.jar", "vacation-guide-1.0.0 (1).jar", "vacation-guide-1.0.0.jar.old"} {
+		jar(n, "vacation_guide")
+	}
 	jar("hanbok-addon.jar", "someone_else")
 	os.WriteFile(filepath.Join(mods, "hanbok-broken.jar"), []byte("zip이 아님"), 0o644)
 	os.WriteFile(filepath.Join(game, "options.txt"), []byte("key_key.hanbok.open:key.keyboard.j\n"), 0o644)

@@ -19,7 +19,7 @@ var guideJar []byte
 
 const (
 	hanbokName = "hanbok-2.0.0.jar"
-	guideName  = "vacation-guide-1.0.0.jar"
+	guideName  = "vacation-guide-1.1.0.jar"
 )
 
 // ours: 모드 id와 넣을 파일
