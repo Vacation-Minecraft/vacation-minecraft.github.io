@@ -47,7 +47,7 @@ if (soon) {
     const s = Math.ceil((openAt - Date.now()) / 1000);
     soon = s > 0;
     $('soon').hidden = !soon; $('chest').classList.toggle('closed', soon);
-    if (!soon) { clearInterval(timer); fillSlots(); return; }
+    if (!soon) { clearInterval(timer); fillSlots(); if (!CONFIG.installer) { location.hash = 'chest'; location.reload(); } return; } // 기다리던 화면도 새로 올린 설치기를 바로 보게 함
     const d = Math.floor(s / 86400), h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60;
     $('soon-left').textContent = `${d ? `${d}일 ` : ''}${d || h ? `${h}시간 ` : ''}${d || h || m ? `${m}분 ` : ''}${s % 60}초 남았어요`;
   };
