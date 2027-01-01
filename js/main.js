@@ -1,6 +1,6 @@
-import { CONFIG } from './config.js?v=13';
+import { CONFIG } from './config.js?v=14';
 import { drawIcon } from './icons.js?v=8';
-import { checkPc } from './pc.js?v=10'; // pc.js를 고치면 이 숫자도 올려 주세요
+import { checkPc } from './pc.js?v=11'; // pc.js를 고치면 이 숫자도 올려 주세요
 
 // 공통 틀: 상자, 대화창, 버튼. 배경과 연출은 themes/<이름>/scene.js 에 있습니다.
 const base = new URL(`../themes/${CONFIG.theme}/`, import.meta.url);
@@ -32,8 +32,8 @@ function fillSlots() {
   }
 }
 fillSlots();
-$('download').href = CONFIG.installer;
-$('size').textContent = `, ${CONFIG.installerSize}`;
+if (CONFIG.installer) { $('download').href = CONFIG.installer; $('size').textContent = `, ${CONFIG.installerSize}`; }
+else { $('download').removeAttribute('href'); $('download').setAttribute('aria-disabled', 'true'); $('download').textContent = '설치기 준비 중'; }
 const invite = $('invite');
 if (/^https:\/\/(discord\.gg|discord\.com\/invite)\//.test(CONFIG.discordInvite)) { invite.href = CONFIG.discordInvite; invite.target = '_blank'; }
 else { invite.setAttribute('aria-disabled', 'true'); invite.textContent = '초대장 준비 중'; }

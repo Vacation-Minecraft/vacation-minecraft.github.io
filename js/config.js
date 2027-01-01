@@ -15,7 +15,7 @@ export const CONFIG = {
   // 시각이 되면 설치기와 설명서가 저절로 나타납니다. 비워 두면 항상 모두 보입니다.
   openAt: '2027-01-02T20:00:00+09:00',
 
-  // 설치기 파일
-  installer: 'downloads/VacationMinecraftVoiceSetup.exe',
+  // 설치기 파일. 비워 두면 버튼이 "준비 중"으로 보입니다. 서버를 열 때 새 설치기를 올리면서 채웁니다.
+  installer: '',
   installerSize: '7.3MB',
 };
