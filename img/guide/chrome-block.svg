@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" font-family="Malgun Gothic,Apple SD Gothic Neo,Noto Sans KR,sans-serif">
+<rect width="480" height="270" fill="#dfe5ec"/>
+<text x="12" y="27" font-size="15" fill="#222" font-weight="700">이렇게 막히면</text>
+<text x="248" y="27" font-size="15" fill="#222" font-weight="700">이렇게 바뀌어요</text>
+<rect x="12" y="40" width="220" height="216" fill="#fff" stroke="#9aa5b1" stroke-width="2" rx="10"/>
+<text x="26" y="70" font-size="15" fill="#222" font-weight="700">최근 다운로드 기록</text>
+<path d="M36 98l10 18h-20z" fill="#444"/>
+<text x="56" y="106" font-size="12" fill="#222" font-weight="700">VacationMinecraft</text>
+<text x="56" y="122" font-size="12" fill="#222" font-weight="700">ModeSetup.exe</text>
+<text x="56" y="140" font-size="11" fill="#555">의심스러운 다운로드 차단됨</text>
+<path d="M210 107l7 7-7 7" fill="none" stroke="#222" stroke-width="2"/>
+<rect x="18" y="86" width="208" height="64" fill="none" stroke="#e5263a" stroke-width="4" rx="6"/>
+<circle cx="122" cy="176" r="15" fill="#e5263a" stroke="#fff" stroke-width="3"/>
+<text x="122" y="182" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">1</text>
+<rect x="248" y="40" width="220" height="216" fill="#fff" stroke="#9aa5b1" stroke-width="2" rx="10"/>
+<text x="262" y="66" font-size="12" fill="#222" font-weight="700">VacationMinecraft</text>
+<text x="262" y="82" font-size="12" fill="#222" font-weight="700">ModeSetup.exe</text>
+<text x="262" y="110" font-size="12" fill="#222">이 파일은 일반적으로</text>
+<text x="262" y="127" font-size="12" fill="#222">다운로드되지 않으며</text>
+<text x="262" y="144" font-size="12" fill="#222">위험할 수 있습니다.</text>
+<rect x="262" y="158" width="192" height="32" fill="#0b57d0" rx="16"/>
+<text x="358" y="179" font-size="13" fill="#fff" font-weight="700" text-anchor="middle">기록에서 삭제</text>
+<rect x="262" y="206" width="192" height="32" fill="#d3e3fd" rx="16"/>
+<text x="350" y="227" font-size="13" fill="#0b2a5b" font-weight="700" text-anchor="middle">의심스러운 파일 다운로드</text>
+<rect x="255" y="200" width="206" height="44" fill="none" stroke="#e5263a" stroke-width="4" rx="6"/>
+<circle cx="452" cy="200" r="15" fill="#e5263a" stroke="#fff" stroke-width="3"/>
+<text x="452" y="206" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">2</text>
+</svg>
