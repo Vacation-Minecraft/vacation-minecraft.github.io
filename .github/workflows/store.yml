@@ -46,5 +46,10 @@ jobs:
         with: { name: exe, path: out }
       - shell: pwsh
         run: installer/store/shot.ps1 -Exe "$PWD/out/StoreSetup.exe" -Out "$PWD/window.png"
+      # 산출물을 내려받지 못하는 곳에서도 창 그림을 볼 수 있게 기록에도 남깁니다.
+      - shell: pwsh
+        run: |
+          $t = [Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD/window.png"))
+          for ($i = 0; $i -lt $t.Length; $i += 4000) { "PNG:" + $t.Substring($i, [Math]::Min(4000, $t.Length - $i)) }
       - uses: actions/upload-artifact@v4
         with: { name: window, path: window.png }
