@@ -17,9 +17,13 @@ var hanbokJar []byte
 //go:embed guide.jar
 var guideJar []byte
 
+//go:embed handy.jar
+var handyJar []byte
+
 const (
 	hanbokName = "hanbok-2.0.0.jar"
 	guideName  = "vacation-guide-1.1.0.jar"
+	handyName  = "vacation-handy-1.0.0.jar"
 )
 
 // ours: 모드 id와 넣을 파일
@@ -29,6 +33,7 @@ var ours = []struct {
 }{
 	{"hanbok", download{hanbokName, hanbokJar}},
 	{"vacation_guide", download{guideName, guideJar}},
+	{"vacation-handy", download{handyName, handyJar}},
 }
 
 // putOurs는 우리 모드를 넣고 예전 것을 지웁니다. 손으로 넣으면서 이름이 달라진 파일("hanbok-1.0.1 (1).jar", ".jar.old")도

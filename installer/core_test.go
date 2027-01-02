@@ -93,7 +93,7 @@ func TestInstallTwiceThenRemove(t *testing.T) {
 		}
 	}
 	jars, _ := filepath.Glob(filepath.Join(game, "mods", "*"))
-	if names(filepath.Join(game, "mods")) != "fabric-api-new.jar "+hanbokName+" "+guideName+" voicechat-fabric-new.jar" {
+	if names(filepath.Join(game, "mods")) != "fabric-api-new.jar "+hanbokName+" "+guideName+" "+handyName+" voicechat-fabric-new.jar" {
 		t.Fatalf("mods: %v", jars)
 	}
 	var top struct {
@@ -209,7 +209,7 @@ func TestShaders(t *testing.T) {
 	if warn, err := install(app, "HIGH", quiet); warn != nil || err != nil {
 		t.Fatal(warn, err)
 	}
-	if n := names(filepath.Join(game, "mods")); n != "fabric-api-new.jar "+hanbokName+" iris-fabric-1.12.3+mc26.4.1.jar other.jar sodium-fabric-0.9.3+mc26.4.1.jar "+guideName+" voicechat-fabric-new.jar" {
+	if n := names(filepath.Join(game, "mods")); n != "fabric-api-new.jar "+hanbokName+" iris-fabric-1.12.3+mc26.4.1.jar other.jar sodium-fabric-0.9.3+mc26.4.1.jar "+guideName+" "+handyName+" voicechat-fabric-new.jar" {
 		t.Fatal(n)
 	}
 	if s := read(t, game, "shaderpacks", "BSL_v10.1.8.zip.txt"); s != "AO=true\nFXAA=true\nLIGHT_SHAFT=2\nSHADOW=true\nshadowMapResolution=3072\n" {
@@ -257,7 +257,7 @@ func TestShaderFailureKeepsVoice(t *testing.T) {
 	if err != nil || warn == nil {
 		t.Fatal(warn, err)
 	}
-	if n := names(filepath.Join(app, folderName, "mods")); n != "fabric-api-new.jar "+hanbokName+" "+guideName+" voicechat-fabric-new.jar" {
+	if n := names(filepath.Join(app, folderName, "mods")); n != "fabric-api-new.jar "+hanbokName+" "+guideName+" "+handyName+" voicechat-fabric-new.jar" {
 		t.Fatal(n)
 	}
 	if !strings.Contains(read(t, mc, "launcher_profiles.json"), profileKey) {
@@ -325,7 +325,7 @@ func TestUpgradeFrom263(t *testing.T) {
 	if _, err := install(app, "", quiet); err != nil {
 		t.Fatal(err)
 	}
-	if n := names(filepath.Join(game, "mods")); n != "fabric-api-new.jar "+hanbokName+" other.jar "+guideName+" voicechat-fabric-new.jar" {
+	if n := names(filepath.Join(game, "mods")); n != "fabric-api-new.jar "+hanbokName+" other.jar "+guideName+" "+handyName+" voicechat-fabric-new.jar" {
 		t.Fatal(n)
 	}
 	if n := names(filepath.Join(mc, "versions")); n != "26.3 "+versionID {
@@ -382,11 +382,11 @@ func TestOldHanbokFiles(t *testing.T) {
 		if _, err := install(app, "", quiet); err != nil {
 			t.Fatal(err)
 		}
-		if n := names(mods); n != "fabric-api-new.jar "+hanbokName+" hanbok-addon.jar hanbok-broken.jar hanbok-folder.jar "+guideName+" voicechat-fabric-new.jar" {
+		if n := names(mods); n != "fabric-api-new.jar "+hanbokName+" hanbok-addon.jar hanbok-broken.jar hanbok-folder.jar "+guideName+" "+handyName+" voicechat-fabric-new.jar" {
 			t.Fatal(n)
 		}
 	}
-	if read(t, mods, hanbokName) != string(hanbokJar) || read(t, mods, guideName) != string(guideJar) {
+	if read(t, mods, hanbokName) != string(hanbokJar) || read(t, mods, guideName) != string(guideJar) || read(t, mods, handyName) != string(handyJar) {
 		t.Fatal("파일 내용이 다름")
 	}
 	if !strings.Contains(read(t, game, "options.txt"), "key_key.hanbok.open:key.keyboard.j") || read(t, game, "config", "other.json") != "{}" {

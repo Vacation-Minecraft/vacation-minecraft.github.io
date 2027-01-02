@@ -35,7 +35,7 @@
 먼저 그래픽카드, 메모리, CPU를 읽어 마인크래프트와 BSL 쉐이더를 쓸 수 있는지 알려 줍니다. 읽은 값은 창에만 보이고 어디에도 보내지 않습니다. 판단 기준은 `js/pc.js`와 같아서, 한쪽을 고치면 `installer/specs.go`도 같이 고쳐야 합니다(`installer/testdata/check.mjs`를 돌린 뒤 `go test`).
 
 1. `.minecraft/versions/vacation-minecraft-voice-26.4.1`에 Fabric 실행 정보를 넣습니다.
-2. Modrinth에서 Simple Voice Chat과 Fabric API를 받아, 설치기에 적어 둔 SHA-512와 같은지 확인한 뒤 `%APPDATA%\.vacation-minecraft\mods`에 넣습니다. 한복 모드(`installer/hanbok.jar`)와 사용법 모드(`installer/guide.jar`)는 서버와 같은 파일이고 exe 안에 들어 있어 그대로 넣습니다. 서버는 이 모드가 있어야 들어올 수 있습니다.
+2. Modrinth에서 Simple Voice Chat과 Fabric API를 받아, 설치기에 적어 둔 SHA-512와 같은지 확인한 뒤 `%APPDATA%\.vacation-minecraft\mods`에 넣습니다. 한복 모드(`installer/hanbok.jar`), 사용법 모드(`installer/guide.jar`), 편의 모드(`installer/handy.jar`)는 서버와 같은 파일이고 exe 안에 들어 있어 그대로 넣습니다. 서버는 이 모드가 있어야 들어올 수 있습니다.
 3. 런처에 `Vacation Minecraft (음성채팅)` 프로필을 추가합니다. 런처 설정은 처음 한 번 `.vacation-backup`으로 복사해 둡니다.
 4. 게임의 멀티플레이 목록 맨 위에 우리 서버를 넣습니다. 이미 있던 서버는 그대로 둡니다. 주소는 `installer/servers.go`에 있습니다.
 
