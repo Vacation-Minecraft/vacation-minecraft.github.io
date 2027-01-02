@@ -1,0 +1,36 @@
+# 설치기를 Microsoft Store용 MSIX로 묶어 시험합니다. 아무것도 공개하거나 제출하지 않습니다.
+name: Store package
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["installer/**", ".github/workflows/store.yml"]
+permissions:
+  contents: read
+jobs:
+  exe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.27.5", cache: false }
+      - run: sudo apt-get update -q && sudo apt-get install -yq binutils-mingw-w64-x86-64
+      - run: |
+          mkdir out
+          installer/build.sh "$PWD/out/Setup.exe"
+          sha256sum out/Setup.exe downloads/VacationMinecraftModeSetup.exe
+          cd installer && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -tags selftest -trimpath -o ../out/SelfTest.exe .
+      - uses: actions/upload-artifact@v4
+        with: { name: exe, path: out }
+  package:
+    needs: exe
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: exe, path: out }
+      - name: Files must reach the real AppData
+        shell: pwsh
+        run: installer/store/test.ps1 -Exe out/SelfTest.exe
+      - name: For comparison, without unvirtualizedResources
+        shell: pwsh
+        run: installer/store/test.ps1 -Exe out/SelfTest.exe -Virtualized
