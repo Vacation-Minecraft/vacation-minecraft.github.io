@@ -24,13 +24,14 @@ jobs:
   package:
     needs: exe
     runs-on: windows-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix: { kind: [real, virt] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: exe, path: out }
-      - name: Files must reach the real AppData
-        shell: pwsh
-        run: installer/store/test.ps1 -Exe out/SelfTest.exe
-      - name: For comparison, without unvirtualizedResources
-        shell: pwsh
-        run: installer/store/test.ps1 -Exe out/SelfTest.exe -Virtualized
+      # virt는 비교용: unvirtualizedResources 권한이 없을 때 어떻게 되는지 봅니다.
+      - shell: pwsh
+        run: installer/store/test.ps1 -Exe out/SelfTest.exe -Virtualized:$${{ matrix.kind == 'virt' }}

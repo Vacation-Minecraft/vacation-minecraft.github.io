@@ -8,8 +8,8 @@ $msix = Join-Path $env:RUNNER_TEMP "$tag.msix"
 & "$PSScriptRoot\pack.ps1" -Exe $Exe -Name "Vacation.StoreTest.$tag" -Publisher $cn -PublisherDisplay "Test" -Display "Store Test $tag" -Version "1.8.0.0" -Out $msix -Alias "vacation-$tag.exe" -Virtualized:$Virtualized
 $cert = New-SelfSignedCertificate -Type Custom -Subject $cn -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}")
 $cer = Join-Path $env:RUNNER_TEMP "$tag.cer"
-Export-Certificate $cert -FilePath $cer | Out-Null
-Import-Certificate $cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+Export-Certificate -Cert $cert -FilePath $cer | Out-Null
+Import-Certificate -FilePath $cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
 $st = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\signtool.exe" | Select-Object -Last 1
 & $st.FullName sign /fd SHA256 /sha1 $cert.Thumbprint $msix
 if ($LASTEXITCODE) { throw "signtool failed" }
@@ -19,7 +19,7 @@ Remove-Item -Recurse -Force $mc, $game -ErrorAction SilentlyContinue
 New-Item -ItemType Directory $mc | Out-Null
 [IO.File]::WriteAllText("$mc\launcher_profiles.json", '{"profiles":{},"version":3}')
 Import-Module Appx -UseWindowsPowerShell -WarningAction SilentlyContinue
-Add-AppxPackage $msix
+Add-AppxPackage -Path $msix
 $p = Start-Process "$env:LOCALAPPDATA\Microsoft\WindowsApps\vacation-$tag.exe" -PassThru -Wait
 "[$tag] exit code: $($p.ExitCode)"
 $mods = @(Get-ChildItem "$game\mods\*.jar" -ErrorAction SilentlyContinue)
