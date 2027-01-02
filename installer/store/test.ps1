@@ -10,7 +10,8 @@ if ((Test-Path $mc) -or (Test-Path $old)) { throw "이미 마인크래프트 폴
 
 $cn = "CN=VacationStoreTest"
 $msix = Join-Path $env:RUNNER_TEMP "$tag.msix"
-& "$PSScriptRoot\pack.ps1" -Exe $Exe -Name "Vacation.StoreTest.$tag" -Publisher $cn -PublisherDisplay "Test" -Display "Store Test $tag" -Version "1.8.0.0" -Out $msix -Alias "vacation-$tag.exe"
+python "$PSScriptRoot\pack.py" --exe $Exe --name "Vacation.StoreTest.$tag" --publisher $cn --publisher-display "Test" --display "Store Test $tag" --version "1.8.0.0" --out $msix --alias "vacation-$tag.exe"
+if ($LASTEXITCODE) { throw "pack.py failed" }
 $cert = New-SelfSignedCertificate -Type Custom -Subject $cn -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}")
 $cer = Join-Path $env:RUNNER_TEMP "$tag.cer"
 Export-Certificate -Cert $cert -FilePath $cer | Out-Null

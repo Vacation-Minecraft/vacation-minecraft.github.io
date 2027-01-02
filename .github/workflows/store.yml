@@ -20,6 +20,7 @@ jobs:
           sha256sum out/Setup.exe downloads/VacationMinecraftModeSetup.exe
           cd installer
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -tags store,selftest -trimpath -o ../out/SelfTest.exe .
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -buildvcs=false -tags store -trimpath -ldflags "-s -w -buildid= -H windowsgui" -o ../out/StoreSetup.exe .
       - uses: actions/upload-artifact@v4
         with: { name: exe, path: out }
   package:
@@ -35,3 +36,15 @@ jobs:
         with: { name: exe, path: out }
       - shell: pwsh
         run: installer/store/test.ps1 -Exe out/SelfTest.exe -Existing:$${{ matrix.folder == 'old' }}
+  screenshot:
+    needs: exe
+    runs-on: windows-2025
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: exe, path: out }
+      - shell: pwsh
+        run: installer/store/shot.ps1 -Exe "$PWD/out/StoreSetup.exe" -Out "$PWD/window.png"
+      - uses: actions/upload-artifact@v4
+        with: { name: window, path: window.png }

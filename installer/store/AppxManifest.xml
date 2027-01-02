@@ -5,7 +5,7 @@
   xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
   IgnorableNamespaces="uap uap3 desktop rescap">
-  <!-- @...@ 는 pack.ps1이 채웁니다. 실제 값은 Partner Center의 '제품 ID' 화면에 있습니다. -->
+  <!-- @...@ 는 pack.py가 채웁니다. 실제 값은 Partner Center의 '제품 ID' 화면에 있습니다. -->
   <Identity Name="@NAME@" Publisher="@PUBLISHER@" Version="@VERSION@" ProcessorArchitecture="x64"/>
   <Properties>
     <DisplayName>@DISPLAY@</DisplayName>
