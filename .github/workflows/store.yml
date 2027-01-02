@@ -18,20 +18,20 @@ jobs:
           mkdir out
           installer/build.sh "$PWD/out/Setup.exe"
           sha256sum out/Setup.exe downloads/VacationMinecraftModeSetup.exe
-          cd installer && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -tags selftest -trimpath -o ../out/SelfTest.exe .
+          cd installer
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -tags store,selftest -trimpath -o ../out/SelfTest.exe .
       - uses: actions/upload-artifact@v4
         with: { name: exe, path: out }
   package:
     needs: exe
-    runs-on: windows-latest
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 5
     strategy:
       fail-fast: false
-      matrix: { kind: [real, virt] }
+      matrix: { os: [windows-2025, windows-2022], folder: [new, old] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: exe, path: out }
-      # virt는 비교용: unvirtualizedResources 권한이 없을 때 어떻게 되는지 봅니다.
       - shell: pwsh
-        run: installer/store/test.ps1 -Exe out/SelfTest.exe -Virtualized:$${{ matrix.kind == 'virt' }}
+        run: installer/store/test.ps1 -Exe out/SelfTest.exe -Existing:$${{ matrix.folder == 'old' }}
