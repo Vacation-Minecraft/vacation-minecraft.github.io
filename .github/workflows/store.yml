@@ -1,0 +1,55 @@
+# 설치기를 Microsoft Store용 MSIX로 묶어 시험합니다. 아무것도 공개하거나 제출하지 않습니다.
+name: Store package
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["installer/**", ".github/workflows/store.yml"]
+permissions:
+  contents: read
+jobs:
+  exe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.27.5", cache: false }
+      - run: sudo apt-get update -q && sudo apt-get install -yq binutils-mingw-w64-x86-64
+      - run: |
+          mkdir out
+          installer/build.sh "$PWD/out/Setup.exe"
+          sha256sum out/Setup.exe downloads/VacationMinecraftModeSetup.exe
+          cd installer
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -tags store,selftest -trimpath -o ../out/SelfTest.exe .
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -buildvcs=false -tags store -trimpath -ldflags "-s -w -buildid= -H windowsgui" -o ../out/StoreSetup.exe .
+      - uses: actions/upload-artifact@v4
+        with: { name: exe, path: out }
+  package:
+    needs: exe
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix: { os: [windows-2025, windows-2022], folder: [new, old] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: exe, path: out }
+      - shell: pwsh
+        run: installer/store/test.ps1 -Exe out/SelfTest.exe -Existing:$${{ matrix.folder == 'old' }}
+  screenshot:
+    needs: exe
+    runs-on: windows-2025
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: exe, path: out }
+      - shell: pwsh
+        run: installer/store/shot.ps1 -Exe "$PWD/out/StoreSetup.exe" -Out "$PWD/window.png"
+      # 산출물을 내려받지 못하는 곳에서도 창 그림을 볼 수 있게 기록에도 남깁니다.
+      - shell: pwsh
+        run: |
+          $t = [Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD/window.png"))
+          for ($i = 0; $i -lt $t.Length; $i += 4000) { "PNG:" + $t.Substring($i, [Math]::Min(4000, $t.Length - $i)) }
+      - uses: actions/upload-artifact@v4
+        with: { name: window, path: window.png }

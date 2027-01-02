@@ -24,8 +24,8 @@ const (
 	profileName = "Vacation Minecraft (음성채팅)"
 	versionID   = versionName + gameVersion
 	versionName = "vacation-minecraft-voice-"
-	folderName  = ".vacation-minecraft" // %APPDATA% 아래의 전용 게임 폴더
-	userAgent   = "Vacation-Minecraft/voice-installer/1.7 (https://vacation-minecraft.github.io)"
+	// folderName(전용 게임 폴더)은 folder.go와 folder_store.go에 있습니다.
+	userAgent = "Vacation-Minecraft/voice-installer/1.7 (https://vacation-minecraft.github.io)"
 )
 
 // 테스트에서만 바꿔 쓰는 주소
